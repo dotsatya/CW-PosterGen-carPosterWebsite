@@ -25,7 +25,7 @@ function useIsMounted() {
   return useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
+    () => false,
   );
 }
 
@@ -58,43 +58,50 @@ function OrderSuccessContent() {
       title: "Order Received",
       time: "Today, Just now",
       status: "completed",
-      description: "Order confirmed and logged in the Atelier fine-art production registry.",
+      description:
+        "Order confirmed and logged in the Atelier fine-art production registry.",
     },
     {
       title: "Preparing Artwork",
       time: "Within 4 hours",
       status: "current",
-      description: "Digital AI diffusion master scaled at 300+ DPI. Prepress curation & color grading.",
+      description:
+        "Digital AI diffusion master scaled at 300+ DPI. Prepress curation & color grading.",
     },
     {
       title: "Printing",
       time: "Tomorrow",
       status: "upcoming",
-      description: "12-color archival giclée plotter execution on 310 GSM 100% cotton rag paper.",
+      description:
+        "12-color archival giclée plotter execution on 310 GSM 100% cotton rag paper.",
     },
     {
       title: "Quality Check & Packing",
       time: "Day 2",
       status: "upcoming",
-      description: "Chromatics inspection, serialized hologram seal applied, and protective flight casing.",
+      description:
+        "Chromatics inspection, serialized hologram seal applied, and protective flight casing.",
     },
     {
       title: "Shipped",
       time: "Day 3",
       status: "upcoming",
-      description: "Dispatched via insured express air courier logistics with end-to-end telemetry.",
+      description:
+        "Dispatched via insured express air courier logistics with end-to-end telemetry.",
     },
     {
       title: "Out for Delivery",
       time: "Day 4",
       status: "upcoming",
-      description: "Package arrived at local delivery hub and out for white-glove collector handover.",
+      description:
+        "Package arrived at local delivery hub and out for white-glove collector handover.",
     },
     {
       title: "Delivered",
       time: "Day 5",
       status: "upcoming",
-      description: "Successfully handed over and confirmed with recipient signature.",
+      description:
+        "Successfully handed over and confirmed with recipient signature.",
     },
   ];
 
@@ -113,7 +120,8 @@ function OrderSuccessContent() {
             Order Successfully Placed
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-neutral-400 leading-relaxed">
-            Thank you for your commission. Your bespoke automotive artwork has been serialized and queued for 12-pigment archival printing.
+            Thank you for your commission. Your bespoke automotive artwork has
+            been serialized and queued for 12-pigment archival printing.
           </p>
 
           {/* Order ID Pill with Copy */}
@@ -127,7 +135,11 @@ function OrderSuccessContent() {
             >
               <Copy className="h-3.5 w-3.5" />
             </button>
-            {copied && <span className="text-[10px] text-emerald-400 font-sans">Copied!</span>}
+            {copied && (
+              <span className="text-[10px] text-emerald-400 font-sans">
+                Copied!
+              </span>
+            )}
           </div>
         </div>
 
@@ -155,11 +167,16 @@ function OrderSuccessContent() {
                   const isCurrent = m.status === "current";
 
                   return (
-                    <div key={idx} className="flex items-start gap-3.5 relative">
+                    <div
+                      key={idx}
+                      className="flex items-start gap-3.5 relative"
+                    >
                       {idx !== milestones.length - 1 && (
                         <div
                           className={`absolute left-3.5 top-7 bottom-0 w-[2px] -mb-2 ${
-                            isCompleted ? "bg-emerald-500/50" : "bg-white/[0.06]"
+                            isCompleted
+                              ? "bg-emerald-500/50"
+                              : "bg-white/[0.06]"
                           }`}
                         />
                       )}
@@ -170,14 +187,16 @@ function OrderSuccessContent() {
                           isCompleted
                             ? "bg-emerald-500/20 border-emerald-500 text-emerald-400 shadow-sm shadow-emerald-500/30"
                             : isCurrent
-                            ? "bg-brand/20 border-brand text-brand ring-4 ring-brand/10 shadow-sm shadow-brand/30 animate-pulse"
-                            : "bg-white/[0.04] border-white/10 text-neutral-500"
+                              ? "bg-brand/20 border-brand text-brand ring-4 ring-brand/10 shadow-sm shadow-brand/30 animate-pulse"
+                              : "bg-white/[0.04] border-white/10 text-neutral-500"
                         }`}
                       >
                         {isCompleted ? (
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         ) : (
-                          <span className="font-mono text-[10px] font-bold">{idx + 1}</span>
+                          <span className="font-mono text-[10px] font-bold">
+                            {idx + 1}
+                          </span>
                         )}
                       </div>
 
@@ -186,7 +205,9 @@ function OrderSuccessContent() {
                         <div className="flex items-center justify-between gap-2">
                           <h4
                             className={`text-xs sm:text-sm font-bold ${
-                              isCompleted || isCurrent ? "text-white" : "text-neutral-400"
+                              isCompleted || isCurrent
+                                ? "text-white"
+                                : "text-neutral-400"
                             }`}
                           >
                             {m.title}
@@ -216,7 +237,8 @@ function OrderSuccessContent() {
                     Serialized Certificate of Authenticity
                   </h4>
                   <p className="text-xs text-neutral-400 mt-0.5">
-                    Numbered hologram seal registered in our private Atelier Registry.
+                    Numbered hologram seal registered in our private Atelier
+                    Registry.
                   </p>
                 </div>
               </div>
@@ -255,12 +277,22 @@ function OrderSuccessContent() {
 
                 <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                   {order.items.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3 text-xs">
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-3 text-xs"
+                    >
                       <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-white/[0.08] bg-black shrink-0">
-                        <Image src={item.image} alt={item.templateName} fill className="object-cover" />
+                        <Image
+                          src={item.image}
+                          alt={item.templateName}
+                          fill
+                          className="object-cover"
+                        />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-white font-medium truncate">{item.templateName}</p>
+                        <p className="text-white font-medium truncate">
+                          {item.templateName}
+                        </p>
                         <p className="text-[10px] text-neutral-400 font-mono">
                           {item.sizeLabel} • Qty {item.qty}
                         </p>
@@ -293,7 +325,8 @@ function OrderSuccessContent() {
                   {order?.shippingAddress?.name || "Satya Dey"}
                 </p>
                 <p>
-                  {order?.shippingAddress?.street || "9540 Wilshire Blvd, Suite 800"}
+                  {order?.shippingAddress?.street ||
+                    "9540 Wilshire Blvd, Suite 800"}
                 </p>
                 <p>
                   {order?.shippingAddress?.city && order?.shippingAddress?.state
@@ -307,7 +340,10 @@ function OrderSuccessContent() {
 
               <div className="rounded-xl border border-white/[0.06] bg-black/40 p-3 text-[11px] text-neutral-400 flex items-center gap-2">
                 <Package className="h-4 w-4 text-brand shrink-0" />
-                <span>Packaged in heavy-duty triangular museum grade fine art cylinder.</span>
+                <span>
+                  Packaged in heavy-duty triangular museum grade fine art
+                  cylinder.
+                </span>
               </div>
             </div>
 
@@ -344,7 +380,9 @@ function OrderSuccessContent() {
             {/* Quick Actions */}
             <div className="space-y-2.5">
               <Link
-                href={orderId ? `/account/orders/${orderId}` : "/account/orders"}
+                href={
+                  orderId ? `/account/orders/${orderId}` : "/account/orders"
+                }
                 className="w-full flex items-center justify-center gap-2 rounded-md bg-brand hover:bg-brand-hover py-3.5 px-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-sm shadow-brand/30 hover:shadow-brand/50 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.98]"
               >
                 <span>Track in My Orders</span>

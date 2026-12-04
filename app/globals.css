@@ -2,36 +2,36 @@
 
 :root {
   /* Brand */
-  --brand: #D9272E;
-  --brand-hover: #E50914;
-  --brand-foreground: #FFFFFF;
+  --brand: #d9272e;
+  --brand-hover: #e50914;
+  --brand-foreground: #ffffff;
 
   /* Backgrounds */
-  --bg-primary: #08090A;
+  --bg-primary: #08090a;
   --bg-secondary: #111315;
-  --bg-tertiary: #191C1F;
+  --bg-tertiary: #191c1f;
 
   /* Surfaces */
-  --card: #1B1E21;
-  --card-hover: #22262A;
+  --card: #1b1e21;
+  --card-hover: #22262a;
   --popover: #151719;
 
   /* Typography */
-  --foreground: #F5F5F3;
-  --foreground-secondary: #A1A5AA;
-  --foreground-muted: #71767C;
+  --foreground: #f5f5f3;
+  --foreground-secondary: #a1a5aa;
+  --foreground-muted: #71767c;
 
   /* Borders */
-  --border: #292D31;
-  --border-hover: #41464C;
-  --input: #292D31;
-  --ring: #D9272E;
+  --border: #292d31;
+  --border-hover: #41464c;
+  --input: #292d31;
+  --ring: #d9272e;
 
   /* Status */
-  --success: #22C55E;
-  --warning: #F59E0B;
-  --error: #EF4444;
-  --info: #3B82F6;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
 
   /* Effects */
   --overlay: rgba(0, 0, 0, 0.75);
@@ -90,7 +90,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -98,11 +98,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Headings Typography */
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-heading);
   text-transform: uppercase;
   font-weight: 500;

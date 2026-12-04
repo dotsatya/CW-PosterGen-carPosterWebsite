@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 import {
   Box,
   Package,
@@ -14,6 +15,7 @@ import { AccountNav } from "@/components/account/AccountNav";
 import { AtelierOrder, getAllOrders, getStatusBadgeStyle } from "@/data/orders";
 
 export default function OrdersPage() {
+  const mainRef = useRef<HTMLElement>(null);
   const [orders] = useState<AtelierOrder[]>(() => getAllOrders());
   const [filter, setFilter] = useState<"all" | "active" | "delivered">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -40,12 +42,21 @@ export default function OrdersPage() {
     return matchesOrderNo || matchesCourier || matchesItems;
   });
 
+  useScrollReveal(mainRef, {
+    selector: ".order-reveal",
+    y: 20,
+    scale: 0.98,
+    stagger: 0.05,
+    duration: 0.45,
+    deps: [filteredOrders.length, filter],
+  });
+
   return (
     <div className="min-h-screen bg-bg-primary pb-24 text-white">
       {/* Account Navigation */}
       <AccountNav />
 
-      <main className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-12 py-4 sm:py-8 lg:py-10">
+      <main ref={mainRef} className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-12 py-4 sm:py-8 lg:py-10">
         {/* Subsection Header */}
         <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
           <div>
@@ -155,7 +166,7 @@ export default function OrdersPage() {
               return (
                 <div
                   key={order.id}
-                  className="rounded-xl sm:rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-3 sm:p-4.5 md:p-5 shadow-xl shadow-black/40 space-y-2.5 sm:space-y-3.5 hover:border-white/15 transition-all duration-200"
+                  className="order-reveal rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-3 sm:p-4.5 md:p-5 shadow-xl shadow-black/40 space-y-2.5 sm:space-y-3.5 hover:border-white/15 transition-[border-color,box-shadow] duration-200"
                 >
                   {/* Header Row: Clean 2-row on phone / 1-row on sm+ */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4">

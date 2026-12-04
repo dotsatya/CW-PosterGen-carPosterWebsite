@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   Printer,
@@ -13,6 +13,7 @@ import {
   Layers,
 } from "lucide-react";
 import { PRINT_SIZES } from "@/data/print-sizes";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 
 interface SizeSpec {
   pixels: string;
@@ -84,25 +85,34 @@ const PRICING_FAQS = [
 
 export default function PricingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, {
+    selector: ".pricing-reveal",
+    y: 26,
+    scale: 0.97,
+    stagger: 0.07,
+    duration: 0.55,
+  });
 
   return (
-    <div className="py-6 sm:py-8 lg:py-12 bg-bg-primary overflow-x-hidden">
+    <div ref={pageRef} className="py-6 sm:py-8 lg:py-12 bg-bg-primary overflow-x-clip">
       {/* ============================================================== */}
       {/* 1. HERO HEADER */}
       {/* ============================================================== */}
       <section className="relative pb-8 sm:pb-12 lg:pb-16 border-b border-white/[0.06]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
-          <h1 className="text-2xl xs:text-3xl sm:text-5xl lg:text-6xl tracking-wide sm:tracking-wider text-white leading-[1.08] font-heading uppercase">
+          <h1 className="pricing-reveal text-2xl sm:text-3xl md:text-5xl lg:text-6xl tracking-wide sm:tracking-wider text-white leading-[1.08] font-heading uppercase">
             Museum-Grade Fine Art Editions
           </h1>
-          <p className="mt-2.5 max-w-3xl text-xs sm:text-sm md:text-base leading-relaxed text-neutral-400">
+          <p className="pricing-reveal mt-2.5 max-w-3xl text-xs sm:text-sm md:text-base leading-relaxed text-neutral-400">
             Honest, transparent pricing for bespoke automotive generative art.
             Executed on 310 GSM 100% cotton rag with 12-pigment archival Giclée
             inks certified 100+ years lightfast.
           </p>
 
           {/* Key Value Badges */}
-          <div className="mt-5 sm:mt-6 flex flex-wrap gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono">
+          <div className="pricing-reveal mt-5 sm:mt-6 flex flex-wrap gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono">
             <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md bg-white/[0.04] border border-white/10 text-neutral-300 shrink-0">
               <Printer className="h-3.5 w-3.5 text-brand" />
               12-Pigment Giclée
@@ -140,7 +150,7 @@ export default function PricingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="pricing-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {PRINT_SIZES.map((size) => {
               const spec = SIZE_SPECS[size.id] || {
                 pixels: "300 DPI Verified Canvas",
@@ -152,7 +162,7 @@ export default function PricingPage() {
               return (
                 <div
                   key={size.id}
-                  className={`group relative rounded-xl border transition-all duration-300 flex flex-col justify-between p-4 sm:p-6 backdrop-blur-xl ${
+                  className={`pricing-reveal group relative rounded-xl border transition-[border-color,background-color,box-shadow] duration-300 flex flex-col justify-between p-4 sm:p-6 backdrop-blur-xl ${
                     isPopular
                       ? "border-brand/60 bg-[#0E1013] shadow-2xl shadow-brand/15 ring-1 ring-brand/40 -translate-y-1 sm:-translate-y-1.5"
                       : "border-white/[0.08] bg-[#0E1013]/80 hover:border-white/20 hover:bg-[#121418] hover:-translate-y-0.5 sm:hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/80"
@@ -271,7 +281,7 @@ export default function PricingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            <div className="rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-4 sm:p-6 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="pricing-reveal rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-4 sm:p-6 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <span className="font-mono text-xs font-bold text-brand">
                 01 / ARCHIVAL SUBSTRATE
               </span>
@@ -285,7 +295,7 @@ export default function PricingPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-4 sm:p-6 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="pricing-reveal rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-4 sm:p-6 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <span className="font-mono text-xs font-bold text-brand">
                 02 / AEROSPACE FRAMING
               </span>
@@ -299,7 +309,7 @@ export default function PricingPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-4 sm:p-6 backdrop-blur-md hover:border-white/20 transition-all duration-300 sm:col-span-2 lg:col-span-1">
+            <div className="pricing-reveal rounded-xl border border-white/[0.08] bg-[#0E1013]/90 p-4 sm:p-6 backdrop-blur-md hover:border-white/20 transition-colors duration-300 sm:col-span-2 lg:col-span-1">
               <span className="font-mono text-xs font-bold text-brand">
                 03 / PROVENANCE SEAL
               </span>
@@ -343,7 +353,7 @@ export default function PricingPage() {
               return (
                 <div
                   key={idx}
-                  className="rounded-xl border border-white/[0.08] bg-[#0E1013]/80 overflow-hidden transition-colors"
+                  className="pricing-reveal rounded-xl border border-white/[0.08] bg-[#0E1013]/80 overflow-hidden transition-colors"
                 >
                   <button
                     type="button"
@@ -374,7 +384,7 @@ export default function PricingPage() {
       {/* ============================================================== */}
       <section className="py-10 sm:py-14 lg:py-16 border-t border-white/[0.06]">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-r from-neutral-950 via-neutral-900 to-black p-6 sm:p-10 lg:p-12 text-center relative overflow-hidden">
+          <div className="pricing-reveal rounded-2xl border border-white/[0.08] bg-gradient-to-r from-neutral-950 via-neutral-900 to-black p-6 sm:p-10 lg:p-12 text-center relative overflow-hidden">
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-[600px] rounded-full bg-brand/15 blur-[100px]" />
 
             <div className="inline-flex items-center gap-2 mb-2 relative z-10">

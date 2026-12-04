@@ -4,6 +4,7 @@ import { useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { useStudio } from "@/context/StudioContext";
 import { useAppAuth } from "@/lib/auth";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 import {
   StudioConfigure,
   StudioGenerating,
@@ -22,8 +23,17 @@ export default function StudioPage() {
   } = useStudio();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const studioRef = useRef<HTMLElement>(null);
   // Deferred generation queue: starts generation once modal sign-in succeeds
   const pendingGenerateRef = useRef(false);
+
+  useScrollReveal(studioRef, {
+    selector: ".studio-reveal",
+    y: 20,
+    scale: 0.985,
+    stagger: 0.06,
+    duration: 0.45,
+  });
 
   useEffect(() => {
     if (user && pendingGenerateRef.current) {
@@ -74,13 +84,14 @@ export default function StudioPage() {
 
   return (
     <section
+      ref={studioRef}
       id="studio"
       className="relative border-t border-white/[0.06] bg-gradient-to-b from-bg-primary to-bg-primary py-6 sm:py-8 lg:py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
         {/* Studio Header matching layout reference */}
-        <div className="mb-5 sm:mb-6 lg:mb-8 text-center sm:text-left">
-          <h1 className="text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white font-heading uppercase leading-[1.08]">
+        <div className="studio-reveal mb-5 sm:mb-6 lg:mb-8 text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white font-heading uppercase leading-[1.08]">
             Let&apos;s create your masterpiece.
           </h1>
           <p className="mt-2 text-xs sm:text-sm md:text-base text-neutral-400 max-w-3xl leading-relaxed mx-auto sm:mx-0">
@@ -89,7 +100,7 @@ export default function StudioPage() {
         </div>
 
         {/* WORKFLOW TABS (kept for seamless state switching) */}
-        <div className="mb-5 sm:mb-6 flex justify-center">
+        <div className="studio-reveal mb-5 sm:mb-6 flex justify-center">
           <div className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-center rounded-md border border-white/10 bg-neutral-900/80 p-1 backdrop-blur-md">
             <button
               onClick={() => setStudioState("configure")}

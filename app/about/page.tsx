@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
+import { smoothScrollTo } from "@/components/motion/SmoothScroll";
 import {
   Printer,
   Truck,
@@ -27,10 +29,19 @@ const NAV_LINKS = [
 ];
 
 export default function AboutPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
   const [activePhotoTab, setActivePhotoTab] = useState<"after" | "before">(
     "after",
   );
   const [activeProcessStep, setActiveProcessStep] = useState<number>(0);
+
+  useScrollReveal(pageRef, {
+    selector: ".about-reveal",
+    y: 24,
+    scale: 0.97,
+    stagger: 0.06,
+    duration: 0.55,
+  });
 
   const processSteps = [
     {
@@ -135,18 +146,18 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="py-6 sm:py-8 lg:py-12 bg-bg-primary overflow-x-hidden">
+    <div ref={pageRef} className="py-6 sm:py-8 lg:py-12 bg-bg-primary overflow-x-clip">
       {/* ============================================================== */}
       {/* 1. HERO HEADER SECTION */}
       {/* ============================================================== */}
 
       <section className="relative pb-8 sm:pb-12 lg:pb-16 border-b border-white/[0.06]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
-          <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl tracking-wide sm:tracking-wider text-white leading-[1.08] font-heading uppercase">
+          <h1 className="about-reveal text-2xl sm:text-3xl md:text-5xl lg:text-6xl tracking-wide sm:tracking-wider text-white leading-[1.08] font-heading uppercase">
             Crafting Automotive Immortality
           </h1>
 
-          <p className="mt-2.5 max-w-3xl text-xs sm:text-sm md:text-base leading-relaxed text-neutral-400">
+          <p className="about-reveal mt-2.5 max-w-3xl text-xs sm:text-sm md:text-base leading-relaxed text-neutral-400">
             Poster Gen bridges the physical garage and digital generative intelligence. 
             Every vehicle has a soul: a symphony of displacement,
             silhouette, and human memory. Here is our story, our production
@@ -157,12 +168,16 @@ export default function AboutPage() {
           {/* Quick nav anchors */}
           <nav
             aria-label="Page sections"
-            className="mt-5 sm:mt-6 flex flex-wrap gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono"
+            className="about-reveal mt-5 sm:mt-6 flex flex-wrap gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono"
           >
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  smoothScrollTo(link.href, { offset: -72, duration: 0.85 });
+                }}
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md bg-white/[0.04] border border-white/10 text-neutral-300 whitespace-nowrap transition-colors hover:bg-white/[0.08] hover:border-brand/40 hover:text-white"
               >
                 {link.label}
@@ -175,9 +190,7 @@ export default function AboutPage() {
       {/* ============================================================== */}
       {/* 2. OUR STORY & SPECIFICATION FOOTPRINT */}
       {/* ============================================================== */}
-      <div id="story">
-        <StorySection />
-      </div>
+      <StorySection />
 
       {/* ============================================================== */}
       {/* 3. THE COMPLETE CREATION PROCESS & INTERACTIVE TRANSITION */}
@@ -255,7 +268,7 @@ export default function AboutPage() {
             {/* ROW 2 LEFT: 3 Feature Cards (order-4 on mobile, Row 2 on desktop) */}
             <div className="order-4 lg:order-none lg:col-span-7 xl:col-span-8 flex flex-col justify-between gap-3 sm:gap-3.5 h-full">
               {/* Card 1 */}
-              <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex-1 flex flex-col justify-center">
+              <div className="about-reveal group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex-1 flex flex-col justify-center">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-brand font-mono text-xs sm:text-sm font-bold tracking-wider">
                     01 / AUTHENTIC CHASSIS GEOMETRY
@@ -275,7 +288,7 @@ export default function AboutPage() {
               </div>
 
               {/* Card 2 */}
-              <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex-1 flex flex-col justify-center">
+              <div className="about-reveal group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex-1 flex flex-col justify-center">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-brand font-mono text-xs sm:text-sm font-bold tracking-wider">
                     02 / NEURAL BACKGROUND &amp; STUDIO RELIGHTING
@@ -295,7 +308,7 @@ export default function AboutPage() {
               </div>
 
               {/* Card 3 */}
-              <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex-1 flex flex-col justify-center">
+              <div className="about-reveal group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex-1 flex flex-col justify-center">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-brand font-mono text-xs sm:text-sm font-bold tracking-wider">
                     03 / 300+ DPI MASTER RESOLUTION
@@ -316,7 +329,7 @@ export default function AboutPage() {
             </div>
 
             {/* ROW 2 RIGHT: Image Showcase (order-3 on mobile, Row 2 on desktop) */}
-            <div className="order-3 lg:order-none lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end">
+            <div className="about-reveal order-3 lg:order-none lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end">
               <div
                 onClick={() =>
                   setActivePhotoTab(
@@ -555,7 +568,7 @@ export default function AboutPage() {
 
           {/* Archival Material Pillars */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/30 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-all duration-300">
+            <div className="about-reveal rounded-xl border border-white/[0.08] bg-neutral-900/30 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-[border-color,background-color,box-shadow] duration-300">
               <div className="text-brand text-xs sm:text-base font-bold font-mono">
                 01 / 310 GSM Cotton Rag
               </div>
@@ -569,7 +582,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/30 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-all duration-300">
+            <div className="about-reveal rounded-xl border border-white/[0.08] bg-neutral-900/30 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-[border-color,background-color,box-shadow] duration-300">
               <div className="text-brand text-xs sm:text-base font-bold font-mono">
                 02 / Aerospace Matte Aluminum
               </div>
@@ -583,7 +596,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/30 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-all duration-300 sm:col-span-2 lg:col-span-1">
+            <div className="about-reveal rounded-xl border border-white/[0.08] bg-neutral-900/30 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-[border-color,background-color,box-shadow] duration-300 sm:col-span-2 lg:col-span-1">
               <div className="text-brand text-xs sm:text-base font-bold font-mono">
                 03 / Serialized Hologram Seal
               </div>
@@ -621,7 +634,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-all duration-300">
+            <div className="about-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-[border-color,background-color,box-shadow] duration-300">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-xs font-bold text-brand">
                   PILLAR I
@@ -639,7 +652,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-all duration-300">
+            <div className="about-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-[border-color,background-color,box-shadow] duration-300">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-xs font-bold text-brand">
                   PILLAR II
@@ -657,7 +670,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-all duration-300 sm:col-span-2 lg:col-span-1">
+            <div className="about-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-4 sm:p-6 backdrop-blur-md hover:border-white/25 hover:-translate-y-0.5 sm:hover:-translate-y-1 transition-[border-color,background-color,box-shadow] duration-300 sm:col-span-2 lg:col-span-1">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-xs font-bold text-brand">
                   PILLAR III
@@ -676,7 +689,7 @@ export default function AboutPage() {
           </div>
 
           {/* Final Call to Action Box */}
-          <div className="mt-10 sm:mt-16 rounded-2xl border border-white/[0.08] bg-gradient-to-r from-neutral-950 via-neutral-900 to-black p-5 sm:p-10 lg:p-12 text-center relative overflow-hidden hover:border-white/20 transition-all duration-300">
+          <div className="about-reveal mt-10 sm:mt-16 rounded-2xl border border-white/[0.08] bg-gradient-to-r from-neutral-950 via-neutral-900 to-black p-5 sm:p-10 lg:p-12 text-center relative overflow-hidden hover:border-white/20 transition-[border-color,background-color,box-shadow] duration-300">
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-[600px] rounded-full bg-brand/15 blur-[100px]" />
 
             <div className="inline-flex items-center gap-2 mb-2 relative z-10">

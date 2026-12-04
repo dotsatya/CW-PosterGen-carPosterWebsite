@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createPortal } from "react-dom";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 import {
   Sparkles,
   ShoppingBag,
@@ -71,13 +72,23 @@ export default function AccountGeneratedPostersPage() {
     : null;
 
   const selectedCount = generatedArtworks.filter((a) => a.selected).length;
+  const mainRef = useRef<HTMLElement>(null);
+
+  useScrollReveal(mainRef, {
+    selector: ".generated-reveal",
+    y: 22,
+    scale: 0.97,
+    stagger: 0.05,
+    duration: 0.5,
+    deps: [generatedArtworks.length],
+  });
 
   return (
     <div className="min-h-screen bg-bg-primary pb-28">
       {/* Shared Account Navigation Tabs */}
       <AccountNav />
 
-      <main className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-12 py-4 sm:py-8 lg:py-10">
+      <main ref={mainRef} className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-12 py-4 sm:py-8 lg:py-10">
         {/* Subsection Header */}
         <div className="flex items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6">
           <div>
@@ -140,7 +151,7 @@ export default function AccountGeneratedPostersPage() {
               return (
                 <div
                   key={art.id}
-                  className={`group relative flex flex-col justify-between rounded-xl border transition-all duration-300 ${
+                  className={`generated-reveal group relative flex flex-col justify-between rounded-xl border transition-[border-color,box-shadow] duration-300 ${
                     openSizeMenuId === art.id ? "z-40" : "z-10"
                   } ${
                     art.selected

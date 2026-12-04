@@ -1,7 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 import { Heart, ArrowRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { TEMPLATES } from "@/data/templates";
@@ -49,6 +50,16 @@ export default function WishlistPage() {
   const wishlistedTemplates = TEMPLATES.filter((t) =>
     favouriteIds.includes(t.id) || favouriteIds.includes(t.slug)
   );
+  const mainRef = useRef<HTMLElement>(null);
+
+  useScrollReveal(mainRef, {
+    selector: ".wishlist-reveal",
+    y: 22,
+    scale: 0.97,
+    stagger: 0.05,
+    duration: 0.5,
+    deps: [wishlistedTemplates.length],
+  });
 
   const handleClearWishlist = () => {
     localStorage.removeItem("poster_gen_favourites");
@@ -61,7 +72,7 @@ export default function WishlistPage() {
       {/* Account Navigation */}
       <AccountNav />
 
-      <main className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-12 py-4 sm:py-8 lg:py-10">
+      <main ref={mainRef} className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-12 py-4 sm:py-8 lg:py-10">
         {/* Subsection Header */}
         <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
           <div>
@@ -83,7 +94,7 @@ export default function WishlistPage() {
         </div>
 
         {wishlistedTemplates.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 py-20 px-4 text-center max-w-2xl mx-auto space-y-4 hover:border-white/20 transition-all duration-300">
+          <div className="wishlist-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 py-20 px-4 text-center max-w-2xl mx-auto space-y-4 hover:border-white/20 transition-colors duration-300">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-neutral-800 border border-white/[0.08]">
               <Heart className="h-7 w-7 text-neutral-500" />
             </div>
@@ -106,7 +117,9 @@ export default function WishlistPage() {
         ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
               {wishlistedTemplates.map((template) => (
-                <TemplateCard key={template.id} template={template} />
+                <div key={template.id} className="wishlist-reveal">
+                  <TemplateCard template={template} />
+                </div>
               ))}
             </div>
         )}

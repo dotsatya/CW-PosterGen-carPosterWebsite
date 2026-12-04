@@ -1,18 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { FAQS } from "@/data/faqs";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 
 export default function FaqPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(pageRef, {
+    selector: ".faq-reveal",
+    y: 22,
+    scale: 0.98,
+    stagger: 0.05,
+    duration: 0.5,
+  });
 
   return (
-    <div className="py-6 sm:py-8 lg:py-12">
+    <div ref={pageRef} className="py-6 sm:py-8 lg:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
         {/* Header matching standard category / page typography */}
-        <div className="mb-6 sm:mb-8 lg:mb-10">
-          <h1 className="text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white font-heading uppercase leading-[1.08]">
+        <div className="faq-reveal mb-6 sm:mb-8 lg:mb-10">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white font-heading uppercase leading-[1.08]">
             Frequently Asked Questions
           </h1>
           <p className="mt-2 text-xs sm:text-sm md:text-base text-neutral-400 max-w-3xl leading-relaxed">
@@ -29,7 +39,7 @@ export default function FaqPage() {
             return (
               <div
                 key={index}
-                className={`rounded-xl border transition-all duration-300 ${
+                className={`faq-reveal rounded-xl border transition-[border-color,background-color,box-shadow] duration-300 ${
                   isOpen
                     ? "border-brand/50 bg-neutral-900/90 shadow-lg shadow-brand/10"
                     : "border-white/[0.08] bg-neutral-900/40 hover:border-white/25 hover:bg-neutral-900/60"
@@ -76,7 +86,7 @@ export default function FaqPage() {
         </div>
 
         {/* Still Have Questions Concierge Card */}
-        <div className="mt-10 sm:mt-14 rounded-xl border border-white/[0.08] bg-neutral-900/60 p-6 sm:p-8 text-center hover:border-white/20 transition-all duration-300">
+        <div className="faq-reveal mt-10 sm:mt-14 rounded-xl border border-white/[0.08] bg-neutral-900/60 p-6 sm:p-8 text-center hover:border-white/20 transition-colors duration-300">
           <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-brand">
             Private Concierge Support
           </span>

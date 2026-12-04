@@ -46,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased dark scroll-smooth"
+      className="h-full antialiased dark"
       suppressHydrationWarning
     >
       <body

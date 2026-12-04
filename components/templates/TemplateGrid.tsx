@@ -1,11 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { Search, X, SlidersHorizontal, RotateCcw } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  Search,
+  X,
+  SlidersHorizontal,
+  RotateCcw,
+  Layers,
+  LayoutGrid,
+} from "lucide-react";
 import { TEMPLATES } from "@/data/templates";
 import { TemplateCard } from "./TemplateCard";
 import { TemplateSelectionBar } from "./TemplateSelectionBar";
 import { TemplateFilterDrawer } from "./TemplateFilterDrawer";
+import { PosterTunnelSection } from "./PosterTunnelSection";
+import { ScrollTrigger } from "@/lib/gsap";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 import {
   FilterState,
   INITIAL_FILTER_STATE,
@@ -22,10 +32,16 @@ const QUICK_STYLES = [
   "Artistic",
 ] as const;
 
-export function TemplateGrid() {
+interface TemplateGridProps {
+  hideTunnelBanner?: boolean;
+}
+
+export function TemplateGrid({ hideTunnelBanner = false }: TemplateGridProps) {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [showTunnel, setShowTunnel] = useState(!hideTunnelBanner);
+  const gridContainerRef = useRef<HTMLDivElement>(null);
 
   // Active filters count
   const activeCount = countActiveFilters(filters);
@@ -34,6 +50,23 @@ export function TemplateGrid() {
   const filtered = TEMPLATES.filter((tpl) =>
     matchTemplate(tpl, filters, search),
   );
+
+  // Bulletproof viewport-aware scroll reveal animation for template cards
+  useScrollReveal(gridContainerRef, {
+    selector: ".template-grid-item",
+    y: 24,
+    scale: 0.97,
+    stagger: 0.05,
+    duration: 0.5,
+    deps: [filtered.length, showTunnel],
+  });
+
+  const toggleTunnelMode = (next: boolean) => {
+    setShowTunnel(next);
+    setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 100);
+  };
 
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTER_STATE);
@@ -104,10 +137,27 @@ export function TemplateGrid() {
     }
   };
 
+  const isTunnelVisible =
+    !hideTunnelBanner && showTunnel && filtered.length >= 2 && activeCount === 0 && !search;
+
   return (
-    <div className="space-y-4 sm:space-y-6 pb-20 sm:pb-28">
-      {/* 1. Search Bar with Filter Button on the LEFT SIDE */}
-      <div className="flex items-center gap-2.5 sm:gap-3 w-full">
+    <div ref={gridContainerRef} className="space-y-4 sm:space-y-6 pb-20 sm:pb-28">
+      {/* 0. Optional 3D Dual-Wall Template Tunnel inside Templates Space */}
+      {isTunnelVisible && (
+        <div className="-mx-4 sm:-mx-6 lg:-mx-12 mb-6 sm:mb-10">
+          <PosterTunnelSection
+            templates={TEMPLATES.slice(0, 14)}
+            eyebrow="TEMPLATE SPACE · 3D GALLERY TUNNEL"
+            title="Scroll Through Both Template Walls"
+            subtitle="As you scroll forward, curated templates glide in from both sides of the corridor. Select any edition or skip straight to the filterable catalog below."
+            skipTargetId="templates-catalog-grid"
+            compactHeader
+          />
+        </div>
+      )}
+
+      {/* 1. Search Bar with Filter Button (LEFT) & 3D Tunnel Toggle (RIGHT) */}
+      <div id="templates-catalog-grid" className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full">
         {/* Filter Toggle Button (LEFT SIDE OF SEARCH BAR) */}
         <button
           type="button"
@@ -132,7 +182,7 @@ export function TemplateGrid() {
         </button>
 
         {/* Search Input Bar */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-[180px]">
           <input
             type="text"
             placeholder="Search templates (e.g., Porsche, GT3 RS, Monaco, Retro)..."
@@ -158,6 +208,29 @@ export function TemplateGrid() {
             </button>
           )}
         </div>
+
+        {/* View Toggle: 3D Tunnel / Grid Only */}
+        {!hideTunnelBanner && (
+          <button
+            type="button"
+            onClick={() => toggleTunnelMode(!showTunnel)}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 sm:px-3.5 py-2.5 sm:py-3 text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+              showTunnel
+                ? "border-brand/50 bg-brand/15 text-white hover:bg-brand/25"
+                : "border-white/[0.08] bg-neutral-900/80 text-neutral-300 hover:border-white/25 hover:text-white"
+            }`}
+            title={showTunnel ? "Hide 3D Tunnel" : "Show 3D Tunnel"}
+          >
+            {showTunnel ? (
+              <LayoutGrid size={15} className="text-brand" />
+            ) : (
+              <Layers size={15} className="text-brand" />
+            )}
+            <span className="hidden md:inline">
+              {showTunnel ? "Tunnel Active" : "3D Tunnel"}
+            </span>
+          </button>
+        )}
       </div>
 
       {/* 2. Quick Style Pills + Result Count Row */}
@@ -340,7 +413,9 @@ export function TemplateGrid() {
       {/* 4. Poster Grid: 2 in a row on mobile, 3 on tablet, 4 on desktop */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {filtered.map((tpl) => (
-          <TemplateCard key={tpl.id} template={tpl} />
+          <div key={tpl.id} className="template-grid-item">
+            <TemplateCard template={tpl} />
+          </div>
         ))}
       </div>
 

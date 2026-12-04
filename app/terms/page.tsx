@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ShieldCheck, FileText, ArrowRight } from "lucide-react";
+import { ScrollRevealContainer } from "@/components/motion/ScrollReveal";
 
 export const metadata = {
   title: "Terms & Conditions — POSTER GEN Automotive Atelier",
@@ -9,10 +10,10 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="py-6 sm:py-8 lg:py-12">
+    <ScrollRevealContainer selector=".terms-reveal" className="py-6 sm:py-8 lg:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
         {/* Header matching standard category / page typography */}
-        <div className="mb-6 sm:mb-8 lg:mb-10 max-w-3xl">
+        <div className="terms-reveal mb-6 sm:mb-8 lg:mb-10 max-w-3xl">
          
           <h1 className="mt-1.5 text-3xl sm:text-5xl lg:text-6xl tracking-wide sm:tracking-wider text-white">
             Terms &amp; Conditions
@@ -33,7 +34,7 @@ export default function TermsPage() {
           {/* Main Legal Sections */}
           <div className="lg:col-span-8 space-y-6 sm:space-y-8">
             {/* Section 1 */}
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/10 border border-brand/30 text-brand text-xs font-mono">
                   01
@@ -54,7 +55,7 @@ export default function TermsPage() {
             </div>
 
             {/* Section 2 */}
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/10 border border-brand/30 text-brand text-xs font-mono">
                   02
@@ -81,7 +82,7 @@ export default function TermsPage() {
             </div>
 
             {/* Section 3 */}
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/10 border border-brand/30 text-brand text-xs font-mono">
                   03
@@ -104,7 +105,7 @@ export default function TermsPage() {
             </div>
 
             {/* Section 4 */}
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/10 border border-brand/30 text-brand text-xs font-mono">
                   04
@@ -125,7 +126,7 @@ export default function TermsPage() {
             </div>
 
             {/* Section 5 */}
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/10 border border-brand/30 text-brand text-xs font-mono">
                   05
@@ -147,7 +148,7 @@ export default function TermsPage() {
             </div>
 
             {/* Section 6 */}
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-neutral-900/40 p-5 sm:p-7 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand/10 border border-brand/30 text-brand text-xs font-mono">
                   06
@@ -167,7 +168,7 @@ export default function TermsPage() {
           {/* Sidebar Highlights */}
           <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
             {/* Quick Summary Card */}
-            <div className="rounded-xl border border-white/[0.08] bg-neutral-900/60 p-5 sm:p-6 backdrop-blur-md space-y-4 hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-neutral-900/60 p-5 sm:p-6 backdrop-blur-md space-y-4 hover:border-white/20 transition-colors duration-300">
               <div className="flex items-center gap-2.5 text-brand">
                 <ShieldCheck className="h-5 w-5" />
                 <span className="text-xs font-bold uppercase tracking-wider text-white">
@@ -191,7 +192,7 @@ export default function TermsPage() {
             </div>
 
             {/* Questions Card */}
-            <div className="rounded-xl border border-white/[0.08] bg-gradient-to-br from-neutral-900/90 to-black p-5 sm:p-6 backdrop-blur-md hover:border-white/20 transition-all duration-300">
+            <div className="terms-reveal rounded-xl border border-white/[0.08] bg-gradient-to-br from-neutral-900/90 to-black p-5 sm:p-6 backdrop-blur-md hover:border-white/20 transition-colors duration-300">
               <div className="flex items-center gap-2 text-white">
                 <FileText className="h-5 w-5 text-brand" />
                 <h3 className="text-sm font-bold">Have Legal Questions?</h3>
@@ -219,7 +220,7 @@ export default function TermsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </ScrollRevealContainer>
   );
 }
 

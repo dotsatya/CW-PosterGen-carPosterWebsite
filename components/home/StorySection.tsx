@@ -1,11 +1,25 @@
+"use client";
+
+import { useRef } from "react";
 import { LayoutGrid, Sparkles, Scan, Printer, Eye, Cpu, ShieldCheck } from "lucide-react";
+import { useScrollReveal } from "@/components/motion/ScrollReveal";
 
 export function StorySection() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useScrollReveal(sectionRef, {
+    selector: ".reveal-card",
+    y: 24,
+    scale: 0.97,
+    stagger: 0.08,
+    duration: 0.55,
+  });
+
   return (
-    <section id="story" className="relative border-t border-white/[0.06] bg-bg-primary py-10 sm:py-14 lg:py-16">
+    <section ref={sectionRef} id="story" className="relative border-t border-white/[0.06] bg-bg-primary py-10 sm:py-14 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
         {/* Section Header */}
-        <div className="max-w-3xl mb-6 sm:mb-8 lg:mb-10">
+        <div className="reveal-card max-w-3xl mb-6 sm:mb-8 lg:mb-10">
           <div className="flex items-center gap-2 mb-2">
             <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
             <span className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] sm:tracking-[0.25em] uppercase text-brand font-mono">
@@ -24,7 +38,7 @@ export function StorySection() {
         {/* 3 Core Tenet Cards (Directly from V1 Specification) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-8 sm:mb-10">
           {/* Card 1: Authentic Machine Vision */}
-          <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-6 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
+          <div className="reveal-card group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-6 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand">
@@ -44,7 +58,7 @@ export function StorySection() {
           </div>
 
           {/* Card 2: Generative Architecture */}
-          <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-6 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
+          <div className="reveal-card group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-6 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand">
@@ -64,7 +78,7 @@ export function StorySection() {
           </div>
 
           {/* Card 3: Archival Physicality */}
-          <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-6 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+          <div className="reveal-card group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-6 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand">
@@ -87,7 +101,7 @@ export function StorySection() {
         {/* 4 Metric Specification Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {/* Metric 1: 1-3 Templates */}
-          <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
+          <div className="reveal-card group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white font-mono">
@@ -107,7 +121,7 @@ export function StorySection() {
           </div>
 
           {/* Metric 2: Up to 4 Previews */}
-          <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
+          <div className="reveal-card group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white font-mono">
@@ -127,7 +141,7 @@ export function StorySection() {
           </div>
 
           {/* Metric 3: 300 DPI Native Resolution */}
-          <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
+          <div className="reveal-card group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white font-mono">
@@ -147,7 +161,7 @@ export function StorySection() {
           </div>
 
           {/* Metric 4: 310 GSM Archival Fine Paper */}
-          <div className="group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
+          <div className="reveal-card group rounded-xl sm:rounded-2xl border border-white/[0.08] bg-[#0E1013]/80 p-4 sm:p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-brand/40 hover:bg-[#121418] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/70 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white font-mono">

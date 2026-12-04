@@ -9,7 +9,8 @@ import { TEMPLATES } from "@/data/templates";
 
 export function SearchModal() {
   const router = useRouter();
-  const { isSearchOpen, setIsSearchOpen, selectedTemplates, toggleTemplate } = useStudio();
+  const { isSearchOpen, setIsSearchOpen, selectedTemplates, toggleTemplate } =
+    useStudio();
   const [query, setQuery] = useState("");
 
   // Handle escape key and body scroll lock when modal is open
@@ -51,7 +52,9 @@ export function SearchModal() {
 
   // When not searching: show top 4 most searched items (2x2 grid)
   // When searching: show top matching items (up to 6 in 2 columns)
-  const displayedTemplates = isSearching ? filtered.slice(0, 6) : TEMPLATES.slice(0, 4);
+  const displayedTemplates = isSearching
+    ? filtered.slice(0, 6)
+    : TEMPLATES.slice(0, 4);
 
   return (
     <div
@@ -99,7 +102,9 @@ export function SearchModal() {
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 min-h-0 space-y-3">
           <div className="flex items-center justify-between pb-0.5">
             <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-neutral-400">
-              {isSearching ? `Search Results (${filtered.length})` : "Most Searched"}
+              {isSearching
+                ? `Search Results (${filtered.length})`
+                : "Most Searched"}
             </span>
             {query && (
               <button
@@ -118,7 +123,8 @@ export function SearchModal() {
                 No templates found for &quot;{query}&quot;
               </p>
               <p className="text-xs text-neutral-500">
-                Try searching by category like &quot;Racing&quot;, &quot;Vintage&quot;, or car model like &quot;Porsche&quot;
+                Try searching by category like &quot;Racing&quot;,
+                &quot;Vintage&quot;, or car model like &quot;Porsche&quot;
               </p>
             </div>
           ) : (

@@ -74,14 +74,11 @@ export function TemplatePreviewModal({
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-md animate-in fade-in duration-200"
     >
       <div className="relative w-full max-w-[340px] sm:max-w-sm md:max-w-[400px] max-h-[92vh] flex flex-col rounded-xl border border-white/[0.08] bg-[#0F1115] p-3.5 sm:p-5 shadow-2xl shadow-black/95 text-left animate-in zoom-in-95 duration-200 overflow-y-auto">
-        {/* Top Header: Eyebrow + Close Button */}
+        {/* Top Header: Selection Index + Close Button */}
         <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08] shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-brand">
-              {template.category}
-            </span>
             {selectionIndex !== -1 && (
-              <span className="rounded-md bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.2 text-[9px] font-mono font-bold text-emerald-400">
+              <span className="rounded-md bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-[9px] font-mono font-bold text-emerald-400">
                 #{selectionIndex + 1} Selected
               </span>
             )}
@@ -110,11 +107,8 @@ export function TemplatePreviewModal({
 
           {/* Bottom Overlay Info Tag */}
           <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-[10px] sm:text-[11px] text-white/90">
-            <span className="rounded-md bg-black/60 px-2.5 py-0.5 backdrop-blur-md border border-white/10">
-              {template.tag || "300 DPI Atelier Master"}
-            </span>
-            <span className="rounded-md bg-black/60 px-2 py-0.5 backdrop-blur-md border border-white/10 font-mono">
-              3:4 Fine Art
+            <span className="rounded-md bg-black/60 px-2.5 py-0.5 backdrop-blur-md border border-white/10 font-mono">
+              300 DPI Atelier Master
             </span>
           </div>
         </div>
@@ -129,12 +123,12 @@ export function TemplatePreviewModal({
               {template.name}
             </h3>
             {template.formattedStartingPrice && (
-              <span className="text-xs sm:text-sm font-bold text-brand shrink-0">
+              <span className="text-xs sm:text-sm font-bold text-white shrink-0">
                 From {template.formattedStartingPrice}
               </span>
             )}
           </div>
-          <p className="text-xs text-neutral-400 leading-relaxed line-clamp-2">
+          <p className="text-xs italic text-neutral-400 leading-relaxed line-clamp-2">
             {template.subtitle || template.description}
           </p>
         </div>
