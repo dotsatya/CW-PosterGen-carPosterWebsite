@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import * as THREE from "three";
 import {
   ArrowLeft,
@@ -15,7 +16,10 @@ import { Template } from "@/types";
 import { useStudio } from "@/context/StudioContext";
 import { TemplateGrid } from "./TemplateGrid";
 import { TemplateSelectionBar } from "./TemplateSelectionBar";
-import { TemplateDetailView } from "./TemplateDetailView";
+import {
+  GALLERY_LAST_SLUG_KEY,
+  usePosterTransition,
+} from "@/components/motion/PosterTransitionProvider";
 
 // Room geometry constants matching the curved ring gallery specification
 const R_OUTER = 18;
@@ -251,7 +255,9 @@ function getProjectedRect(mesh: THREE.Mesh, camera: THREE.PerspectiveCamera, rec
 }
 
 export function TemplatesCurvedGallery() {
+  const router = useRouter();
   const { selectedTemplates, toggleTemplate } = useStudio();
+  const { startPosterTransition } = usePosterTransition();
 
   const [viewMode, setViewMode] = useState<"gallery" | "list">("gallery");
   const [focusedTemplate, setFocusedTemplate] = useState<Template | null>(null);
@@ -265,16 +271,9 @@ export function TemplatesCurvedGallery() {
     visible: false,
   });
 
-  // Product detail overlay state (opened when clicking the focused print)
-  const [openPrint, setOpenPrint] = useState<Template | null>(null);
-  const [pageDetailsVisible, setPageDetailsVisible] = useState(false);
-  const [flyerActive, setFlyerActive] = useState(false);
-
   // Refs for WebGL scene & controls
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const gallerySectionRef = useRef<HTMLElement>(null);
-  const pageOverlayRef = useRef<HTMLElement>(null);
-  const pageImageBoxRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const slotsRef = useRef<PrintSlot[]>([]);
@@ -303,15 +302,10 @@ export function TemplatesCurvedGallery() {
     startTime: 0,
   });
   const viewModeRef = useRef(viewMode);
-  const openPrintRef = useRef(openPrint);
 
   useEffect(() => {
     viewModeRef.current = viewMode;
   }, [viewMode]);
-
-  useEffect(() => {
-    openPrintRef.current = openPrint;
-  }, [openPrint]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -364,138 +358,72 @@ export function TemplatesCurvedGallery() {
     };
   }, []);
 
-  // Helper: glide camera to focus a specific print slot
-  const glideToSlot = useCallback((slot: PrintSlot) => {
-    focusedSlotRef.current = slot;
-    lastInspectedTemplateRef.current = slot.template;
-    setFocusedTemplate(slot.template);
-    setActiveWalkTemplate(slot.template);
+  // Helper: glide camera to focus a specific print slot and prefetch its /templates/[slug] page
+  const glideToSlot = useCallback(
+    (slot: PrintSlot) => {
+      focusedSlotRef.current = slot;
+      lastInspectedTemplateRef.current = slot.template;
+      setFocusedTemplate(slot.template);
+      setActiveWalkTemplate(slot.template);
+      router.prefetch(`/templates/${slot.template.slug}`);
 
-    const small = isPortraitSmall();
-    const toPose = getFocusPose(slot, poseRef.current.th, small);
-    targetThRef.current = toPose.th;
+      const small = isPortraitSmall();
+      const toPose = getFocusPose(slot, poseRef.current.th, small);
+      targetThRef.current = toPose.th;
 
-    if (small) {
-      setPillPos({
-        x: window.innerWidth / 2,
-        y: window.innerHeight * 0.56,
-        visible: true,
-      });
-    }
-
-    if (prefersReducedMotion()) {
-      poseRef.current = toPose;
-      glideRef.current.active = false;
-      return;
-    }
-
-    glideRef.current = {
-      active: true,
-      startTime: performance.now(),
-      duration: 950,
-      from: { ...poseRef.current },
-      to: toPose,
-      targetSlot: slot,
-      returningToWalk: false,
-    };
-  }, []);
-
-  // Launch WAAPI Flyer animation & open the actual TemplateDetailView overlay
-  const openPrintOverlay = useCallback(
-    (tpl: Template, sourceRect?: { left: number; top: number; width: number; height: number }) => {
-      setOpenPrint(tpl);
-      lastInspectedTemplateRef.current = tpl;
-
-      if (pageOverlayRef.current) {
-        pageOverlayRef.current.scrollTop = 0;
+      if (small) {
+        setPillPos({
+          x: window.innerWidth / 2,
+          y: window.innerHeight * 0.56,
+          visible: true,
+        });
       }
 
-      const reduce = prefersReducedMotion();
-      if (reduce) {
-        setFlyerActive(false);
-        setPageDetailsVisible(true);
+      if (prefersReducedMotion()) {
+        poseRef.current = toPose;
+        glideRef.current.active = false;
         return;
       }
 
-      setPageDetailsVisible(false);
-
-      if (sourceRect) {
-        setFlyerActive(true);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            const targetBox = pageImageBoxRef.current?.getBoundingClientRect();
-            if (!targetBox || targetBox.width === 0) {
-              setFlyerActive(false);
-              setPageDetailsVisible(true);
-              return;
-            }
-
-            const flyer = document.createElement("div");
-            flyer.style.position = "fixed";
-            flyer.style.left = `${sourceRect.left}px`;
-            flyer.style.top = `${sourceRect.top}px`;
-            flyer.style.width = `${sourceRect.width}px`;
-            flyer.style.height = `${sourceRect.height}px`;
-            flyer.style.zIndex = "55";
-            flyer.style.borderRadius = "10px";
-            flyer.style.overflow = "hidden";
-            flyer.style.boxShadow = "0 20px 60px rgba(0,0,0,0.85)";
-            flyer.style.pointerEvents = "none";
-            flyer.style.transformOrigin = "top left";
-
-            const img = document.createElement("img");
-            img.src = tpl.image;
-            img.alt = tpl.name;
-            img.style.width = "100%";
-            img.style.height = "100%";
-            img.style.objectFit = "cover";
-            flyer.appendChild(img);
-            document.body.appendChild(flyer);
-
-            const dx = targetBox.left - sourceRect.left;
-            const dy = targetBox.top - sourceRect.top;
-            const sx = targetBox.width / sourceRect.width;
-            const sy = targetBox.height / sourceRect.height;
-
-            const anim = flyer.animate(
-              [
-                { transform: "translate(0px, 0px) scale(1, 1)" },
-                { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-              ],
-              {
-                duration: 320,
-                easing: "cubic-bezier(0.25, 0.75, 0.25, 1)",
-                fill: "forwards",
-              }
-            );
-
-            anim.onfinish = () => {
-              flyer.remove();
-              setFlyerActive(false);
-            };
-          });
-        });
-
-        setTimeout(() => {
-          setPageDetailsVisible(true);
-        }, 420);
-      } else {
-        setFlyerActive(false);
-        setTimeout(() => setPageDetailsVisible(true), 120);
-      }
+      glideRef.current = {
+        active: true,
+        startTime: performance.now(),
+        duration: 950,
+        from: { ...poseRef.current },
+        to: toPose,
+        targetSlot: slot,
+        returningToWalk: false,
+      };
     },
-    []
+    [router],
   );
 
-  // Close product overlay or list view back into the curved room facing the last poster
+  // Navigate directly to /templates/[slug] with cross-route WAAPI flyer handoff
+  const openTemplateDetailsPage = useCallback(
+    (
+      tpl: Template,
+      sourceRect?: { left: number; top: number; width: number; height: number },
+    ) => {
+      lastInspectedTemplateRef.current = tpl;
+      startPosterTransition({
+        slug: tpl.slug,
+        image: tpl.image,
+        name: tpl.name,
+        sourceRect,
+        fromGallery: true,
+      });
+      router.push(`/templates/${tpl.slug}`);
+    },
+    [router, startPosterTransition],
+  );
+
+  // Switch back to gallery view facing the last inspected poster
   const returnToRoom = useCallback(() => {
-    setOpenPrint(null);
     setViewMode("gallery");
-    setPageDetailsVisible(false);
 
     const targetTpl = lastInspectedTemplateRef.current;
     const outerMatches = slotsRef.current.filter(
-      (s) => s.wall === "outer" && s.template.id === targetTpl.id
+      (s) => s.wall === "outer" && s.template.id === targetTpl.id,
     );
     if (outerMatches.length > 0) {
       let best = outerMatches[0];
@@ -769,14 +697,44 @@ export function TemplatesCurvedGallery() {
 
     slotsRef.current = createdSlots;
 
-    // Initial pose
+    // Initial pose (restore facing last inspected poster if returning from /templates/[slug])
     const small = isPortraitSmall();
-    const startD = small ? 0.14 + 0.9 * STEP_RAD : 0.14;
-    const walkTarget = getWalkPose(small, startD);
-    targetThRef.current = startD;
-    poseRef.current = prefersReducedMotion()
-      ? walkTarget
-      : { ...walkTarget, th: startD + 0.16, r: walkTarget.r - 0.35 };
+    let resumeSlug: string | null = null;
+    try {
+      resumeSlug = sessionStorage.getItem(GALLERY_LAST_SLUG_KEY);
+      if (resumeSlug) {
+        sessionStorage.removeItem(GALLERY_LAST_SLUG_KEY);
+      }
+    } catch {
+      resumeSlug = null;
+    }
+
+    const resumeSlot = resumeSlug
+      ? createdSlots.find(
+          (s) => s.wall === "outer" && s.template.slug === resumeSlug,
+        )
+      : undefined;
+
+    if (resumeSlot) {
+      const focusPose = getFocusPose(resumeSlot, resumeSlot.angle, small);
+      targetThRef.current = focusPose.th;
+      poseRef.current = focusPose;
+      focusedSlotRef.current = resumeSlot;
+      lastInspectedTemplateRef.current = resumeSlot.template;
+      queueMicrotask(() => {
+        setFocusedTemplate(resumeSlot.template);
+        setActiveWalkTemplate(resumeSlot.template);
+      });
+      router.prefetch(`/templates/${resumeSlot.template.slug}`);
+      introRef.current.done = true;
+    } else {
+      const startD = small ? 0.14 + 0.9 * STEP_RAD : 0.14;
+      const walkTarget = getWalkPose(small, startD);
+      targetThRef.current = startD;
+      poseRef.current = prefersReducedMotion()
+        ? walkTarget
+        : { ...walkTarget, th: startD + 0.16, r: walkTarget.r - 0.35 };
+    }
 
     // Raycaster & interaction state
     const raycaster = new THREE.Raycaster();
@@ -803,7 +761,7 @@ export function TemplatesCurvedGallery() {
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (viewModeRef.current !== "gallery" || openPrintRef.current) return;
+      if (viewModeRef.current !== "gallery") return;
       e.preventDefault();
       if (focusedSlotRef.current) {
         stepBackToWalk();
@@ -813,7 +771,7 @@ export function TemplatesCurvedGallery() {
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (viewModeRef.current !== "gallery" || openPrintRef.current) return;
+      if (viewModeRef.current !== "gallery") return;
       isDragging = true;
       movedPastThreshold = false;
       pointerDownPos = { x: e.clientX, y: e.clientY };
@@ -822,7 +780,7 @@ export function TemplatesCurvedGallery() {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (viewModeRef.current !== "gallery" || openPrintRef.current) return;
+      if (viewModeRef.current !== "gallery") return;
 
       if (isDragging) {
         const dx = e.clientX - pointerDownPos.x;
@@ -862,13 +820,13 @@ export function TemplatesCurvedGallery() {
       isDragging = false;
       container.style.cursor = hoveredSlot ? "pointer" : "grab";
 
-      if (!movedPastThreshold && viewModeRef.current === "gallery" && !openPrintRef.current) {
+      if (!movedPastThreshold && viewModeRef.current === "gallery") {
         const hit = raycastAt(e.clientX, e.clientY);
         if (hit) {
           if (focusedSlotRef.current && focusedSlotRef.current === hit) {
             const rect = renderer.domElement.getBoundingClientRect();
             const projected = getProjectedRect(hit.mesh, camera, rect);
-            openPrintOverlay(hit.template, projected);
+            openTemplateDetailsPage(hit.template, projected);
           } else {
             glideToSlot(hit);
           }
@@ -1018,7 +976,7 @@ export function TemplatesCurvedGallery() {
         container.removeChild(canvasEl);
       }
     };
-  }, [glideToSlot, openPrintOverlay, stepBackToWalk]);
+  }, [glideToSlot, openTemplateDetailsPage, router, stepBackToWalk]);
 
   // Keyboard navigation (Arrow keys + Escape)
   useEffect(() => {
@@ -1028,15 +986,13 @@ export function TemplatesCurvedGallery() {
       }
 
       if (e.key === "Escape") {
-        if (openPrint) {
-          returnToRoom();
-        } else if (focusedSlotRef.current) {
+        if (focusedSlotRef.current) {
           stepBackToWalk();
         }
         return;
       }
 
-      if (viewMode === "gallery" && !openPrint) {
+      if (viewMode === "gallery") {
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
           e.preventDefault();
           stepSlot(1);
@@ -1049,7 +1005,7 @@ export function TemplatesCurvedGallery() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openPrint, returnToRoom, stepBackToWalk, stepSlot, viewMode]);
+  }, [stepBackToWalk, stepSlot, viewMode]);
 
   const displayCaption = focusedTemplate || activeWalkTemplate;
 
@@ -1087,11 +1043,7 @@ export function TemplatesCurvedGallery() {
         </div>
 
         {/* Gallery Overlay UI (.gui) */}
-        <div
-          className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-300 ${
-            openPrint ? "opacity-0 invisible" : "opacity-100 visible"
-          }`}
-        >
+        <div className="pointer-events-none absolute inset-0 z-20">
           {/* Left Navigation Arrows */}
           <div className="pointer-events-auto absolute left-4 bottom-4 sm:left-7 sm:top-[38%] sm:bottom-auto flex flex-row sm:flex-col gap-2.5">
             <button
@@ -1221,7 +1173,7 @@ export function TemplatesCurvedGallery() {
         </div>
 
         {/* Floating Cursor Pill: OPEN THE PRINT */}
-        {focusedTemplate && !openPrint && (
+        {focusedTemplate && (
           <div
             aria-hidden="true"
             style={{
@@ -1238,29 +1190,7 @@ export function TemplatesCurvedGallery() {
       </section>
 
       {/* ============================================================== */}
-      {/* 2. ACTUAL TEMPLATE DETAIL VIEW OVERLAY WITH WAAPI FLYER        */}
-      {/* ============================================================== */}
-      {openPrint && (
-        <section
-          ref={pageOverlayRef}
-          data-lenis-prevent
-          aria-label={openPrint.name}
-          className="fixed inset-x-0 top-16 sm:top-20 bottom-[56px] md:bottom-0 z-30 overflow-y-auto overscroll-contain bg-[#0A0B0E] text-white"
-        >
-          <TemplateDetailView
-            key={openPrint.id}
-            template={openPrint}
-            onBackToGallery={returnToRoom}
-            onSelectRelated={openPrintOverlay}
-            posterBoxRef={pageImageBoxRef}
-            flyerActive={flyerActive}
-            contentVisible={pageDetailsVisible}
-          />
-        </section>
-      )}
-
-      {/* ============================================================== */}
-      {/* 3. LIST VIEW (ALL 29 TEMPLATES FILTERABLE GRID) */}
+      {/* 2. LIST VIEW (ALL 29 TEMPLATES FILTERABLE GRID)                */}
       {/* ============================================================== */}
       {viewMode === "list" && (
         <div className="py-6 sm:py-8 lg:py-12 animate-in fade-in duration-300">
@@ -1302,7 +1232,7 @@ export function TemplatesCurvedGallery() {
       )}
 
       {/* Keep Studio Selection Bar accessible in Gallery mode too */}
-      {viewMode === "gallery" && !openPrint && <TemplateSelectionBar />}
+      {viewMode === "gallery" && <TemplateSelectionBar />}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { Plus, Check, Heart, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Template } from "@/types";
 import { useStudio } from "@/context/StudioContext";
+import { usePosterTransition } from "@/components/motion/PosterTransitionProvider";
 
 interface TemplateCardProps {
   template: Template;
@@ -35,6 +36,7 @@ function getFavouritesRaw(): string {
 
 export function TemplateCard({ template }: TemplateCardProps) {
   const { selectedTemplates, toggleTemplate } = useStudio();
+  const { startPosterTransition } = usePosterTransition();
   const isSelected = selectedTemplates.includes(template.id);
   const selectionIndex = selectedTemplates.indexOf(template.id);
 
@@ -109,10 +111,28 @@ export function TemplateCard({ template }: TemplateCardProps) {
       {/* Clicking the poster or card navigates to the template details page */}
       <Link
         href={`/templates/${template.slug}`}
+        onClick={(e) => {
+          const imgEl = e.currentTarget.querySelector(".tpl-card-art");
+          const rect = imgEl?.getBoundingClientRect();
+          startPosterTransition({
+            slug: template.slug,
+            image: template.image,
+            name: template.name,
+            sourceRect: rect
+              ? {
+                  left: rect.left,
+                  top: rect.top,
+                  width: rect.width,
+                  height: rect.height,
+                }
+              : undefined,
+            fromGallery: false,
+          });
+        }}
         className="block p-2.5 sm:p-3 pb-3"
       >
         {/* Poster Image Container */}
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg sm:rounded-xl bg-black">
+        <div className="tpl-card-art relative aspect-[3/4] w-full overflow-hidden rounded-lg sm:rounded-xl bg-black">
           <Image
             src={template.image}
             alt={template.name}
