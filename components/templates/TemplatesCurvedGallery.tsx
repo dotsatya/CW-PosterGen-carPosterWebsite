@@ -149,35 +149,109 @@ function createShadowTexture() {
   return tex;
 }
 
+function createCurvedWallPlane(
+  width: number,
+  height: number,
+  radius: number,
+  concave: boolean,
+) {
+  const geo = new THREE.PlaneGeometry(width, height, 28, 1);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const clampedX = Math.min(Math.abs(x), radius - 0.01);
+    const arcOffset = radius - Math.sqrt(radius * radius - clampedX * clampedX);
+    pos.setZ(i, concave ? arcOffset : -arcOffset);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function createSpotlightTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 768;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.clearRect(0, 0, 512, 768);
+
+    // Wide soft radial spotlight wash centered above the upper-middle frame,
+    // fading smoothly to zero well inside all canvas edges (no rectangular borders)
+    ctx.save();
+    ctx.translate(256, 320);
+    ctx.scale(1, 1.24);
+    const cone = ctx.createRadialGradient(0, 0, 8, 0, 0, 222);
+    cone.addColorStop(0, "rgba(255, 253, 250, 0.46)");
+    cone.addColorStop(0.25, "rgba(248, 249, 252, 0.30)");
+    cone.addColorStop(0.52, "rgba(240, 242, 248, 0.15)");
+    cone.addColorStop(0.78, "rgba(232, 236, 244, 0.045)");
+    cone.addColorStop(1, "rgba(232, 236, 244, 0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.arc(0, 0, 222, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Smooth upper-cone bridge connecting top ceiling spot to poster wash
+    ctx.save();
+    ctx.translate(256, 195);
+    ctx.scale(0.84, 1.15);
+    const bridge = ctx.createRadialGradient(0, 0, 6, 0, 0, 165);
+    bridge.addColorStop(0, "rgba(255, 254, 251, 0.30)");
+    bridge.addColorStop(0.45, "rgba(250, 251, 253, 0.14)");
+    bridge.addColorStop(1, "rgba(245, 247, 250, 0)");
+    ctx.fillStyle = bridge;
+    ctx.beginPath();
+    ctx.arc(0, 0, 165, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Soft pure-circular overhead spotlight bloom at top of frame (no hard bar)
+    const lamp = ctx.createRadialGradient(256, 114, 0, 256, 114, 108);
+    lamp.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+    lamp.addColorStop(0.22, "rgba(255, 254, 251, 0.68)");
+    lamp.addColorStop(0.5, "rgba(248, 250, 252, 0.26)");
+    lamp.addColorStop(0.8, "rgba(240, 244, 248, 0.06)");
+    lamp.addColorStop(1, "rgba(240, 244, 248, 0)");
+    ctx.fillStyle = lamp;
+    ctx.beginPath();
+    ctx.arc(256, 114, 108, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createPosterLabelTexture(template: Template) {
   const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 260;
+  canvas.width = 1024;
+  canvas.height = 420;
   const ctx = canvas.getContext("2d");
 
   const renderText = () => {
     if (!ctx) return;
-    ctx.clearRect(0, 0, 640, 260);
+    ctx.clearRect(0, 0, 1024, 420);
 
-    // Category / Vehicle
-    ctx.fillStyle = "#D9272E";
-    ctx.font = '600 30px "Inter", sans-serif';
-    ctx.fillText(template.category.toUpperCase(), 26, 66);
+    // Category
+    ctx.fillStyle = "#EF4444";
+    ctx.font = '700 46px "Inter", sans-serif';
+    ctx.fillText(template.category.toUpperCase(), 24, 84);
 
     // Title
-    ctx.fillStyle = "#F5F5F3";
-    ctx.font = '700 44px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '700 76px "Barlow Condensed", sans-serif';
     const shortTitle =
-      template.name.length > 26 ? `${template.name.slice(0, 25)}…` : template.name;
-    ctx.fillText(shortTitle.toUpperCase(), 26, 134);
+      template.name.length > 25 ? `${template.name.slice(0, 24)}…` : template.name;
+    ctx.fillText(shortTitle.toUpperCase(), 24, 184);
 
     // Price & DPI Meta
-    ctx.fillStyle = "rgba(245,245,243,0.68)";
-    ctx.font = '500 28px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillStyle = "rgba(245,245,243,0.82)";
+    ctx.font = '600 44px ui-monospace, SFMono-Regular, monospace';
     ctx.fillText(
       `FROM ${template.formattedStartingPrice || "$29"}  ·  300 DPI GICLÉE`,
-      26,
-      198
+      24,
+      276
     );
   };
 
@@ -498,14 +572,16 @@ export function TemplatesCurvedGallery() {
       [1, "#090a0d"],
     ]);
     const innerWallTex = createWallGradientTexture([
-      [0, "#0c0e13"],
-      [0.3, "#1a1d26"],
-      [0.8, "#14161e"],
+      [0, "#0b0c10"],
+      [0.2, "#151821"],
+      [0.6, "#191c26"],
+      [0.86, "#12141c"],
       [1, "#090a0d"],
     ]);
     const floorTex = createFloorGradientTexture();
     const haloTex = createHaloTexture();
     const shadowTex = createShadowTexture();
+    const spotlightTex = createSpotlightTexture();
 
     const outerWallGeo = new THREE.CylinderGeometry(R_OUTER, R_OUTER, WALL_H, 160, 1, true);
     const outerWallMat = new THREE.MeshBasicMaterial({
@@ -585,15 +661,17 @@ export function TemplatesCurvedGallery() {
       return tex;
     };
 
-    // Shared plane & frame geometries
-    const haloGeo = new THREE.PlaneGeometry(PW * 2.1, PH * 1.75);
+    // Shared curved wall-hugging geometries so outer & inner walls have identical lighting
+    const outerHaloGeo = createCurvedWallPlane(PW * 2.1, PH * 1.75, R_OUTER, true);
+    const innerHaloGeo = createCurvedWallPlane(PW * 2.1, PH * 1.75, R_INNER, false);
     const haloMat = new THREE.MeshBasicMaterial({
       map: haloTex,
       transparent: true,
       depthWrite: false,
       fog: true,
     });
-    const shadowGeo = new THREE.PlaneGeometry(PW * 1.25, PH * 1.18);
+    const outerShadowGeo = createCurvedWallPlane(PW * 1.25, PH * 1.18, R_OUTER, true);
+    const innerShadowGeo = createCurvedWallPlane(PW * 1.25, PH * 1.18, R_INNER, false);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
@@ -602,7 +680,27 @@ export function TemplatesCurvedGallery() {
     const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.06);
     const frameMat = new THREE.MeshBasicMaterial({ color: 0x3b3f4a });
     const printGeo = new THREE.PlaneGeometry(PW, PH);
-    const labelGeo = new THREE.PlaneGeometry(0.96, (0.96 * 260) / 640);
+    const labelGeo = new THREE.PlaneGeometry(1.42, (1.42 * 420) / 1024);
+
+    // Shared curved overhead radial spotlight matching both walls identically in screen width & softness
+    const outerSpotlightGeo = createCurvedWallPlane(PW * 2.55, PH * 2.18, R_OUTER, true);
+    const innerSpotlightGeo = createCurvedWallPlane(PW * 2.68, PH * 2.18, R_INNER, false);
+    const spotlightMat = new THREE.MeshBasicMaterial({
+      map: spotlightTex,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      fog: true,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const spotlightGroup = new THREE.Group();
+    spotlightGroup.visible = false;
+    const spotlightBeamMesh = new THREE.Mesh(outerSpotlightGeo, spotlightMat);
+    spotlightBeamMesh.position.set(0, PY + 0.48, 0.015);
+    spotlightBeamMesh.renderOrder = 2;
+    spotlightGroup.add(spotlightBeamMesh);
+    scene.add(spotlightGroup);
 
     const createdMaterials: THREE.Material[] = [
       outerWallMat,
@@ -612,6 +710,7 @@ export function TemplatesCurvedGallery() {
       haloMat,
       shadowMat,
       frameMat,
+      spotlightMat,
     ];
     const createdSlots: PrintSlot[] = [];
 
@@ -632,12 +731,20 @@ export function TemplatesCurvedGallery() {
         group.lookAt(x * 2, 0, z * 2);
       }
 
-      const halo = new THREE.Mesh(haloGeo, haloMat);
+      const halo = new THREE.Mesh(
+        wall === "outer" ? outerHaloGeo : innerHaloGeo,
+        haloMat,
+      );
       halo.position.set(0, PY + 0.05, 0.005);
+      halo.renderOrder = 1;
       group.add(halo);
 
-      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+      const shadow = new THREE.Mesh(
+        wall === "outer" ? outerShadowGeo : innerShadowGeo,
+        shadowMat,
+      );
       shadow.position.set(0.05, PY - 0.06, 0.01);
+      shadow.renderOrder = 3;
       group.add(shadow);
 
       const frame = new THREE.Mesh(frameGeo, frameMat);
@@ -661,7 +768,7 @@ export function TemplatesCurvedGallery() {
       createdMaterials.push(labelMat);
 
       const labelMesh = new THREE.Mesh(labelGeo, labelMat);
-      labelMesh.position.set(-PW / 2 + 0.48, PY - PH / 2 - 0.4, 0.02);
+      labelMesh.position.set(0.03, PY - PH / 2 - 0.38, 0.025);
       group.add(labelMesh);
 
       scene.add(group);
@@ -949,6 +1056,22 @@ export function TemplatesCurvedGallery() {
       }
 
       applyCameraPose(poseRef.current);
+
+      // Show identical curved overhead gallery lamp on active middle poster (outer or inner wall)
+      const activeSlot = focusedSlotRef.current;
+      if (activeSlot && viewModeRef.current === "gallery") {
+        const targetGeo =
+          activeSlot.wall === "outer" ? outerSpotlightGeo : innerSpotlightGeo;
+        if (spotlightBeamMesh.geometry !== targetGeo) {
+          spotlightBeamMesh.geometry = targetGeo;
+        }
+        spotlightGroup.position.copy(activeSlot.group.position);
+        spotlightGroup.quaternion.copy(activeSlot.group.quaternion);
+        spotlightGroup.visible = true;
+      } else {
+        spotlightGroup.visible = false;
+      }
+
       renderer.render(scene, camera);
     };
 
@@ -963,10 +1086,29 @@ export function TemplatesCurvedGallery() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
 
-      [outerWallGeo, innerWallGeo, floorGeo, ceilingGeo, haloGeo, shadowGeo, frameGeo, printGeo, labelGeo].forEach(
-        (g) => g.dispose()
-      );
-      [outerWallTex, innerWallTex, floorTex, haloTex, shadowTex].forEach((t) => t.dispose());
+      [
+        outerWallGeo,
+        innerWallGeo,
+        floorGeo,
+        ceilingGeo,
+        outerHaloGeo,
+        innerHaloGeo,
+        outerShadowGeo,
+        innerShadowGeo,
+        frameGeo,
+        printGeo,
+        labelGeo,
+        outerSpotlightGeo,
+        innerSpotlightGeo,
+      ].forEach((g) => g.dispose());
+      [
+        outerWallTex,
+        innerWallTex,
+        floorTex,
+        haloTex,
+        shadowTex,
+        spotlightTex,
+      ].forEach((t) => t.dispose());
       texCache.forEach((t) => t.dispose());
       labelCache.forEach((t) => t.dispose());
       createdMaterials.forEach((m) => m.dispose());
