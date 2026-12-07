@@ -226,7 +226,7 @@ export function PhotoToFrameSection() {
             scrollTrigger: {
               trigger: triggerRef.current,
               start: "top top",
-              end: isDesktop ? "+=1450" : "+=1050",
+              end: isDesktop ? "+=1450" : "+=860",
               pin: true,
               scrub: true,
               anticipatePin: 1,
@@ -305,6 +305,17 @@ export function PhotoToFrameSection() {
               },
               0.55,
             );
+          } else {
+            // Subtle tactile pulse on smartphone while laser reveals AI poster
+            tl.to(
+              visualLaneRef.current,
+              { scale: 0.96, duration: 0.4, ease: "power2.inOut" },
+              0.55,
+            ).to(
+              visualLaneRef.current,
+              { scale: 1, duration: 0.45, ease: "power2.out" },
+              0.95,
+            );
           }
 
           if (ambientGlowRef.current) {
@@ -368,6 +379,16 @@ export function PhotoToFrameSection() {
                 ease: "power2.inOut",
               },
               2.1,
+            );
+          } else {
+            tl.to(
+              visualLaneRef.current,
+              { scale: 0.97, duration: 0.35, ease: "power2.inOut" },
+              2.15,
+            ).to(
+              visualLaneRef.current,
+              { scale: 1, duration: 0.4, ease: "power2.out" },
+              2.5,
             );
           }
 
@@ -488,19 +509,20 @@ export function PhotoToFrameSection() {
     >
       <div
         ref={triggerRef}
-        className="relative h-screen min-h-[620px] w-full overflow-hidden flex flex-col justify-between pt-16 sm:pt-18 pb-20 md:pb-8"
+        style={{ touchAction: "pan-y" }}
+        className="relative h-[100dvh] md:h-screen min-h-[560px] md:min-h-[620px] w-full overflow-hidden flex flex-col justify-between pt-[70px] sm:pt-20 pb-[74px] md:pb-8"
       >
         {/* Dynamic Studio Ambience */}
         <div
           ref={ambientGlowRef}
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-[8%] -translate-y-1/2 h-[420px] w-[420px] sm:h-[540px] sm:w-[540px] rounded-full bg-gradient-to-br from-brand/15 via-amber-500/8 to-transparent blur-3xl"
+          className="pointer-events-none absolute top-1/2 left-1/2 md:left-auto md:right-[8%] -translate-x-1/2 md:translate-x-0 -translate-y-1/2 h-[320px] w-[320px] sm:h-[460px] sm:w-[460px] md:h-[540px] md:w-[540px] rounded-full bg-gradient-to-br from-brand/15 via-amber-500/8 to-transparent blur-3xl"
         />
 
         {/* Top Stage Indicator Bar */}
-        <div className="relative z-30 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12 pt-1">
+        <div className="relative z-30 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12 pt-0.5 sm:pt-1 shrink-0">
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1 rounded-xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-md">
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 sm:gap-2 p-1 rounded-xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-md">
               {STAGES.map((stage) => {
                 const isActive = activeStep === stage.id;
                 return (
@@ -508,7 +530,7 @@ export function PhotoToFrameSection() {
                     key={stage.id}
                     type="button"
                     onClick={() => jumpToStage(stage.id)}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-mono transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-mono transition-colors cursor-pointer ${
                       isActive
                         ? "bg-brand text-white font-semibold shadow-sm shadow-brand/30"
                         : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
@@ -521,7 +543,7 @@ export function PhotoToFrameSection() {
                     >
                       {stage.code}
                     </span>
-                    <span className="sm:hidden">{stage.shortLabel}</span>
+                    <span className="sm:hidden truncate">{stage.shortLabel}</span>
                     <span className="hidden sm:inline">{stage.label}</span>
                   </button>
                 );
@@ -535,7 +557,7 @@ export function PhotoToFrameSection() {
           </div>
 
           {/* Scrubbed Track Progress Bar */}
-          <div className="mt-2.5 h-[2px] w-full rounded-full bg-white/[0.06] overflow-hidden">
+          <div className="mt-2 sm:mt-2.5 h-[2px] w-full rounded-full bg-white/[0.06] overflow-hidden">
             <div
               ref={progressBarRef}
               className="h-full w-full origin-left bg-gradient-to-r from-brand via-red-400 to-amber-300"
@@ -544,16 +566,16 @@ export function PhotoToFrameSection() {
         </div>
 
         {/* Main Animated Ping-Pong Stage */}
-        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12 flex-1 flex items-center">
+        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12 flex-1 flex items-center py-2 md:py-0 min-h-0">
           <div
             ref={laneRef}
-            className="relative w-full md:h-[min(64vh,500px)] flex flex-col md:block items-center justify-center gap-4 sm:gap-6"
+            className="relative w-full md:h-[min(64vh,500px)] flex flex-col md:block items-center justify-center gap-3 sm:gap-5"
           >
             {/* VISUAL LANE (Starts RIGHT -> Glides LEFT (AI) -> Returns RIGHT (Framed)) */}
             <div
               ref={visualLaneRef}
               style={{ perspective: "1400px" }}
-              className="order-1 md:order-none md:absolute md:top-1/2 md:-translate-y-1/2 md:right-0 h-[min(35vh,250px)] sm:h-[min(42vh,320px)] md:h-[min(56vh,440px)] lg:h-[min(62vh,480px)] aspect-[3/4] shrink-0 will-change-transform z-20"
+              className="order-1 md:order-none md:absolute md:top-1/2 md:-translate-y-1/2 md:right-0 h-[min(30dvh,215px)] sm:h-[min(38vh,300px)] md:h-[min(56vh,440px)] lg:h-[min(62vh,480px)] aspect-[3/4] shrink-0 will-change-transform z-20"
             >
               <div className="relative w-full h-full">
                 {/* 1. Archival Cotton Museum Mat Backing */}
@@ -568,7 +590,7 @@ export function PhotoToFrameSection() {
                 {/* 2. Artwork Surface (Old Phone Photo -> Laser Wipe -> AI Poster -> Recesses into Mat) */}
                 <div
                   ref={artworkInnerRef}
-                  className="relative z-10 w-full h-full overflow-hidden rounded-[14px] border border-white/15 bg-[#0e1013] shadow-[0_24px_60px_rgba(0,0,0,0.85)] will-change-transform"
+                  className="relative z-10 w-full h-full overflow-hidden rounded-[14px] border border-white/15 bg-[#0e1013] shadow-[0_18px_45px_rgba(0,0,0,0.85)] md:shadow-[0_24px_60px_rgba(0,0,0,0.85)] will-change-transform"
                 >
                   {/* Base Layer: Normal Phone Camera Photo */}
                   <div className="absolute inset-0">
@@ -576,7 +598,7 @@ export function PhotoToFrameSection() {
                       src="/carTransition/old.png"
                       alt="Original car photo taken on a phone camera"
                       fill
-                      sizes="(max-width: 768px) 260px, 400px"
+                      sizes="(max-width: 768px) 220px, 400px"
                       className="object-cover object-center"
                       priority
                     />
@@ -586,21 +608,22 @@ export function PhotoToFrameSection() {
                       ref={cameraOverlayRef}
                       className="absolute inset-0 pointer-events-none"
                     >
-                      <div className="absolute top-3 left-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-black/75 border border-white/20 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-neutral-100 backdrop-blur-md">
-                          <Camera className="h-3 w-3 text-amber-400" />
-                          Phone Camera Photo
+                      <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
+                        <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-md bg-black/75 border border-white/20 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8.5px] sm:text-[10px] font-mono uppercase tracking-wider text-neutral-100 backdrop-blur-md">
+                          <Camera className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-amber-400" />
+                          <span className="sm:hidden">Phone Photo</span>
+                          <span className="hidden sm:inline">Phone Camera Photo</span>
                         </span>
                       </div>
 
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-32 sm:h-32 opacity-75">
-                        <span className="absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-amber-300/80" />
-                        <span className="absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-amber-300/80" />
-                        <span className="absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-amber-300/80" />
-                        <span className="absolute bottom-0 right-0 h-3 w-3 border-b-2 border-r-2 border-amber-300/80" />
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-28 sm:h-28 md:w-32 md:h-32 opacity-75">
+                        <span className="absolute top-0 left-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-t-2 border-l-2 border-amber-300/80" />
+                        <span className="absolute top-0 right-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-t-2 border-r-2 border-amber-300/80" />
+                        <span className="absolute bottom-0 left-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-b-2 border-l-2 border-amber-300/80" />
+                        <span className="absolute bottom-0 right-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-b-2 border-r-2 border-amber-300/80" />
                       </div>
 
-                      <div className="absolute bottom-3 right-3">
+                      <div className="hidden sm:block absolute bottom-3 right-3">
                         <span className="inline-flex items-center rounded bg-black/70 border border-white/15 px-2 py-0.5 text-[9px] font-mono text-neutral-300 backdrop-blur-md">
                           24mm · f/1.8 · RAW
                         </span>
@@ -618,7 +641,7 @@ export function PhotoToFrameSection() {
                       src="/carTransition/new.png"
                       alt="AI-transformed luxury automotive poster"
                       fill
-                      sizes="(max-width: 768px) 260px, 400px"
+                      sizes="(max-width: 768px) 220px, 400px"
                       className="object-cover object-center"
                       priority
                     />
@@ -627,11 +650,12 @@ export function PhotoToFrameSection() {
                   {/* Stage 2 Badge: AI Poster Ready */}
                   <div
                     ref={posterReadyBadgeRef}
-                    className="opacity-0 invisible pointer-events-none absolute top-3 left-3 z-20"
+                    className="opacity-0 invisible pointer-events-none absolute top-2 left-2 sm:top-3 sm:left-3 z-20"
                   >
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-brand/90 border border-brand/50 px-2.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-white shadow-md shadow-brand/30 backdrop-blur-md">
-                      <Sparkles className="h-3 w-3" />
-                      AI Poster Ready · 300 DPI
+                    <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-md bg-brand/90 border border-brand/50 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8.5px] sm:text-[10px] font-mono font-semibold uppercase tracking-wider text-white shadow-md shadow-brand/30 backdrop-blur-md">
+                      <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                      <span className="sm:hidden">AI Poster · 300 DPI</span>
+                      <span className="hidden sm:inline">AI Poster Ready · 300 DPI</span>
                     </span>
                   </div>
 
@@ -649,7 +673,7 @@ export function PhotoToFrameSection() {
                 <div
                   ref={frameBezelRef}
                   aria-hidden="true"
-                  className="opacity-0 invisible pointer-events-none absolute inset-0 z-20 rounded-[4px] border-[10px] sm:border-[14px] border-[#15171a] ring-1 ring-white/20 shadow-[0_32px_80px_-10px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_4px_12px_rgba(0,0,0,0.9)]"
+                  className="opacity-0 invisible pointer-events-none absolute inset-0 z-20 rounded-[4px] border-[7px] sm:border-[12px] md:border-[14px] border-[#15171a] ring-1 ring-white/20 shadow-[0_24px_60px_-10px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(255,255,255,0.12),inset_0_4px_12px_rgba(0,0,0,0.9)]"
                 />
 
                 {/* 4. Museum Acrylic Glass Specular Reflection Sweep */}
@@ -661,14 +685,15 @@ export function PhotoToFrameSection() {
                   />
                 </div>
 
-                {/* 5. Framed Collector Plaque Tag (Stage 3) */}
+                {/* 5. Framed Collector Plaque Tag (anchored inside bottom edge on phones, below frame on md+) */}
                 <div
                   ref={framePlaqueRef}
-                  className="opacity-0 invisible pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap"
+                  className="opacity-0 invisible pointer-events-none absolute bottom-1.5 md:bottom-auto md:-bottom-7 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap"
                 >
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#121418]/95 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.18em] text-neutral-200 shadow-lg backdrop-blur-md">
-                    <Frame className="h-3 w-3 text-brand" />
-                    Museum Framed Edition · Ready to Hang
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-white/15 bg-[#121418]/95 px-2.5 sm:px-3 py-0.5 sm:py-1 text-[8.5px] sm:text-[10px] font-mono uppercase tracking-[0.14em] sm:tracking-[0.18em] text-neutral-200 shadow-lg backdrop-blur-md">
+                    <Frame className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-brand" />
+                    <span className="sm:hidden">Framed · Ready to Hang</span>
+                    <span className="hidden sm:inline">Museum Framed Edition · Ready to Hang</span>
                   </span>
                 </div>
               </div>
@@ -677,33 +702,33 @@ export function PhotoToFrameSection() {
             {/* TEXT LANE (Starts LEFT -> Glides RIGHT (AI) -> Returns LEFT (Deliverable)) */}
             <div
               ref={textLaneRef}
-              className="order-2 md:order-none md:absolute md:top-1/2 md:-translate-y-1/2 md:left-0 w-full md:w-[49%] lg:w-[47%] z-10 will-change-transform"
+              className="order-2 md:order-none md:absolute md:top-1/2 md:-translate-y-1/2 md:left-0 w-full md:w-[49%] lg:w-[47%] z-10 will-change-transform text-center md:text-left"
             >
-              <div className="grid">
+              <div className="grid items-start md:items-center">
                 {/* BEAT 1 COPY: Normal Phone Photo (LEFT) */}
                 <div
                   ref={step1Ref}
-                  className="col-start-1 row-start-1 space-y-2.5 sm:space-y-4"
+                  className="col-start-1 row-start-1 space-y-2 sm:space-y-4"
                 >
-                  <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 sm:px-3 py-0.5 sm:py-1 mx-auto md:mx-0">
                     <Camera className="h-3 w-3 text-amber-400" />
-                    <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.18em] text-amber-300">
+                    <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-amber-300">
                       01 · Your Phone Camera Shot
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white uppercase leading-[1.06] font-heading">
+                  <h2 className="text-xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white uppercase leading-[1.06] font-heading">
                     Start With A Generic{" "}
                     <span className="text-neutral-300">Car Picture</span>
                   </h2>
 
-                  <p className="text-xs sm:text-sm lg:text-base text-neutral-400 leading-relaxed max-w-lg">
+                  <p className="text-[11px] sm:text-sm lg:text-base text-neutral-400 leading-snug sm:leading-relaxed max-w-md md:max-w-lg mx-auto md:mx-0">
                     Take a quick snapshot on your phone camera — driveway gravel,
                     tree shadows, street clutter and all. No professional shoot
                     or studio lighting required; your raw car picture is enough.
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-0.5">
+                  <div className="flex flex-wrap justify-center md:justify-start gap-1.5 sm:gap-2 pt-0.5">
                     {[
                       "Any Phone Camera",
                       "Natural Outdoor Light",
@@ -711,7 +736,7 @@ export function PhotoToFrameSection() {
                     ].map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] sm:text-xs font-mono text-neutral-300"
+                        className="rounded-md border border-white/10 bg-white/[0.03] px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-xs font-mono text-neutral-300"
                       >
                         {tag}
                       </span>
@@ -722,28 +747,28 @@ export function PhotoToFrameSection() {
                 {/* BEAT 2 COPY: AI Transformation (RIGHT) */}
                 <div
                   ref={step2Ref}
-                  className="opacity-0 invisible pointer-events-none col-start-1 row-start-1 space-y-2.5 sm:space-y-4"
+                  className="opacity-0 invisible pointer-events-none col-start-1 row-start-1 space-y-2 sm:space-y-4"
                 >
-                  <div className="inline-flex items-center gap-2 rounded-full border border-brand/35 bg-brand/15 px-3 py-1">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-brand/35 bg-brand/15 px-2.5 sm:px-3 py-0.5 sm:py-1 mx-auto md:mx-0">
                     <Sparkles className="h-3 w-3 text-brand" />
-                    <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.18em] text-red-300">
+                    <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-red-300">
                       02 · Generated By AI
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white uppercase leading-[1.06] font-heading">
+                  <h2 className="text-xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white uppercase leading-[1.06] font-heading">
                     Phone Photo To{" "}
                     <span className="text-brand">Poster-Ready</span> Art
                   </h2>
 
-                  <p className="text-xs sm:text-sm lg:text-base text-neutral-400 leading-relaxed max-w-lg">
+                  <p className="text-[11px] sm:text-sm lg:text-base text-neutral-400 leading-snug sm:leading-relaxed max-w-md md:max-w-lg mx-auto md:mx-0">
                     Our AI lifts your exact car out of the snapshot, removes
                     background clutter, sculpts museum studio reflections, and
                     composes crisp 300 DPI typography — ready to paste into its
                     physical frame.
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-0.5">
+                  <div className="flex flex-wrap justify-center md:justify-start gap-1.5 sm:gap-2 pt-0.5">
                     {[
                       "AI Studio Relighting",
                       "300 DPI Print Resolution",
@@ -751,7 +776,7 @@ export function PhotoToFrameSection() {
                     ].map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-brand/25 bg-brand/10 px-2.5 py-1 text-[10px] sm:text-xs font-mono text-red-200"
+                        className="rounded-md border border-brand/25 bg-brand/10 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-xs font-mono text-red-200"
                       >
                         {tag}
                       </span>
@@ -762,40 +787,40 @@ export function PhotoToFrameSection() {
                 {/* BEAT 3 COPY: Framed Deliverable (LEFT) */}
                 <div
                   ref={step3Ref}
-                  className="opacity-0 invisible pointer-events-none col-start-1 row-start-1 space-y-2.5 sm:space-y-3.5"
+                  className="opacity-0 invisible pointer-events-none col-start-1 row-start-1 space-y-2 sm:space-y-3.5"
                 >
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 sm:px-3 py-0.5 sm:py-1 mx-auto md:mx-0">
                     <Frame className="h-3 w-3 text-emerald-400" />
-                    <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.18em] text-emerald-300">
+                    <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-emerald-300">
                       03 · Mounted & Deliverable
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white uppercase leading-[1.04] font-heading">
+                  <h2 className="text-xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white uppercase leading-[1.04] font-heading">
                     Pasted Into The Frame.{" "}
                     <span className="text-brand">Delivered.</span>
                   </h2>
 
                   {/* Deliverable Breakdown Cards */}
-                  <div className="space-y-1.5 sm:space-y-2 pt-0.5">
+                  <div className="space-y-1 sm:space-y-2 pt-0.5 text-left">
                     {DELIVERABLES.map((item) => {
                       const Icon = item.icon;
                       return (
                         <div
                           key={item.title}
-                          className="flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-[#101216]/90 px-3 py-2 backdrop-blur-md"
+                          className="flex items-center sm:items-start gap-2 sm:gap-2.5 rounded-lg sm:rounded-xl border border-white/[0.08] bg-[#101216]/90 px-2.5 py-1.5 sm:px-3 sm:py-2 backdrop-blur-md"
                         >
-                          <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand/15 border border-brand/30 text-brand">
-                            <Icon className="h-3.5 w-3.5" />
+                          <div className="sm:mt-0.5 flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-md bg-brand/15 border border-brand/30 text-brand">
+                            <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-xs sm:text-sm font-semibold text-white">
+                            <div className="flex items-center justify-between sm:justify-start gap-1.5">
+                              <span className="text-[11px] sm:text-sm font-semibold text-white truncate">
                                 {item.title}
                               </span>
                               <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
                             </div>
-                            <p className="text-[11px] sm:text-xs text-neutral-400 leading-snug">
+                            <p className="hidden sm:block text-[11px] sm:text-xs text-neutral-400 leading-snug">
                               {item.detail}
                             </p>
                           </div>
@@ -804,19 +829,21 @@ export function PhotoToFrameSection() {
                     })}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5 sm:pt-1">
                     <Link
                       href="/studio"
-                      className="group inline-flex items-center justify-center gap-2 rounded-md bg-brand hover:bg-brand-hover px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm shadow-brand/30 transition-all cursor-pointer"
+                      className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-md bg-brand hover:bg-brand-hover px-3 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-sm font-bold text-white shadow-sm shadow-brand/30 transition-all cursor-pointer whitespace-nowrap"
                     >
-                      <span>TRANSFORM YOUR PHOTO</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      <span className="sm:hidden">CREATE POSTER</span>
+                      <span className="hidden sm:inline">TRANSFORM YOUR PHOTO</span>
+                      <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform duration-300 group-hover:translate-x-1 shrink-0" />
                     </Link>
                     <Link
                       href="/pricing"
-                      className="inline-flex items-center justify-center rounded-md border border-white/15 bg-white/[0.04] hover:bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-neutral-200 hover:text-white transition-all"
+                      className="inline-flex items-center justify-center rounded-md border border-white/15 bg-white/[0.04] hover:bg-white/10 px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-sm font-semibold text-neutral-200 hover:text-white transition-all whitespace-nowrap"
                     >
-                      View Frame Specs
+                      <span className="sm:hidden">Frame Specs</span>
+                      <span className="hidden sm:inline">View Frame Specs</span>
                     </Link>
                   </div>
                 </div>

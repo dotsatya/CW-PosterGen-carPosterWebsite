@@ -33,7 +33,7 @@ export function TemplateSelectionBar() {
   const hasSelection = selectedTemplates.length > 0;
 
   return (
-    <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-5 left-1/2 z-30 w-[95%] sm:w-[92%] max-w-xl -translate-x-1/2 animate-in fade-in slide-in-from-bottom-3 duration-200">
+    <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-30 w-[95%] sm:left-auto sm:right-6 lg:right-7 sm:translate-x-0 sm:w-[460px] lg:w-[490px] animate-in fade-in slide-in-from-bottom-3 duration-200">
       {/* ============================================================== */}
       {/* 1. MOBILE VIEW (sm:hidden): Compact, slots left, count & button right */}
       {/* ============================================================== */}

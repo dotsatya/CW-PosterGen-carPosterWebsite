@@ -65,9 +65,9 @@ export function PosterTunnelSection({
 
           if (reduceMotion) return;
 
-          const spacing = isDesktop ? 460 : isTablet ? 400 : 350;
-          const spreadX = isDesktop ? 340 : isTablet ? 245 : 138;
-          const cardTilt = isDesktop ? 44 : isTablet ? 40 : 34;
+          const spacing = isDesktop ? 460 : isTablet ? 400 : 280;
+          const spreadX = isDesktop ? 340 : isTablet ? 235 : 92;
+          const cardTilt = isDesktop ? 44 : isTablet ? 40 : 30;
           const baseOffset = -140;
           const maxTravel = Math.max(1, (pairs.length - 1) * spacing + 120);
 
@@ -375,7 +375,7 @@ const TunnelPosterCard = forwardRef<HTMLDivElement, TunnelPosterCardProps>(
           transformOrigin: side === "left" ? "left center" : "right center",
           willChange: "transform, opacity",
         }}
-        className="absolute w-[142px] sm:w-[195px] lg:w-[240px] aspect-[3/4]"
+        className="absolute w-[132px] sm:w-[195px] lg:w-[240px] aspect-[3/4]"
       >
         <div
           className={`group relative h-full w-full overflow-hidden rounded-xl border bg-[#0E1013] shadow-[0_24px_60px_rgba(0,0,0,0.95)] transition-colors duration-300 ${

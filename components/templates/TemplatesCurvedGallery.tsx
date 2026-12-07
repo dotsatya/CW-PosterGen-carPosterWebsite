@@ -1064,25 +1064,25 @@ export function TemplatesCurvedGallery() {
             </button>
           </div>
 
-          {/* Right Hint Lines + Quick Focus Action */}
-          <div className="absolute top-3 left-4 sm:top-auto sm:left-auto sm:right-7 sm:bottom-44 text-left sm:text-right max-w-xs space-y-1.5">
+          {/* Right Hint Lines + Quick Focus Action (constrained left of top-right mobile pill) */}
+          <div className="absolute top-3 left-4 sm:top-auto sm:left-auto sm:right-7 sm:bottom-44 text-left sm:text-right max-w-[52vw] sm:max-w-xs space-y-1 sm:space-y-0.5">
             <div className="overflow-hidden">
-              <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-300 leading-relaxed">
+              <p className="text-[10px] font-mono uppercase tracking-[0.12em] sm:tracking-[0.14em] text-neutral-300 leading-snug sm:leading-relaxed">
                 {focusedTemplate
-                  ? "Click the poster to open it"
-                  : "Scroll or drag to walk round"}
+                  ? "Tap poster to open"
+                  : "Drag or scroll to walk"}
               </p>
             </div>
             <div className="overflow-hidden">
-              <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400 leading-relaxed">
+              <p className="text-[10px] font-mono uppercase tracking-[0.12em] sm:tracking-[0.14em] text-neutral-400 leading-snug sm:leading-relaxed">
                 {focusedTemplate
-                  ? "Esc or click away to step back"
-                  : "Click any poster to look closer"}
+                  ? "Tap empty space to back"
+                  : "Tap any template to zoom"}
               </p>
             </div>
 
             {focusedTemplate && (
-              <div className="pointer-events-auto pt-1.5 flex sm:justify-end gap-2">
+              <div className="pointer-events-auto pt-1 flex sm:justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => toggleTemplate(focusedTemplate.id)}
@@ -1108,9 +1108,9 @@ export function TemplatesCurvedGallery() {
             )}
           </div>
 
-          {/* Bottom-Right GALLERY / LIST Toggle Pill */}
-          <div className="pointer-events-auto absolute right-4 bottom-5 sm:right-7 sm:bottom-32">
-            <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/70 p-1 backdrop-blur-xl shadow-xl">
+          {/* Desktop Bottom-Right GALLERY / LIST Toggle Pill */}
+          <div className="hidden sm:block pointer-events-auto absolute right-7 bottom-32">
+            <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/75 p-1 backdrop-blur-xl shadow-xl">
               <button
                 type="button"
                 onClick={() => setViewMode("gallery")}
@@ -1141,16 +1141,16 @@ export function TemplatesCurvedGallery() {
 
             <div className="flex items-end gap-6">
               <h1 className="font-heading font-bold uppercase text-white leading-[0.84] tracking-tight text-5xl md:text-7xl lg:text-[6.2rem] drop-shadow-[0_10px_30px_rgba(0,0,0,0.8)]">
-                ATELIER GALLERY
+                CAR GALLERY
               </h1>
 
-              <button
+              {/* <button
                 type="button"
                 onClick={() => setViewMode("list")}
                 className="pointer-events-auto mb-2 pb-1 border-b border-white/60 hover:border-brand text-[11px] font-mono uppercase tracking-[0.14em] text-white hover:text-brand transition-colors cursor-pointer whitespace-nowrap"
               >
                 ENTER THE COLLECTION →
-              </button>
+              </button> */}
             </div>
           </div>
 
@@ -1189,6 +1189,36 @@ export function TemplatesCurvedGallery() {
         )}
       </section>
 
+      {/* Mobile Consistent Fixed GALLERY | LIST Pill Toggle (stays anchored top-right in both views) */}
+      <div className="sm:hidden fixed top-[76px] right-4 z-30 pointer-events-auto">
+        <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/80 p-1 backdrop-blur-xl shadow-xl">
+          <button
+            type="button"
+            onClick={returnToRoom}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.14em] cursor-pointer transition-colors ${
+              viewMode === "gallery"
+                ? "bg-brand font-bold text-white"
+                : "font-semibold text-neutral-300 hover:text-white"
+            }`}
+          >
+            <Layers size={11} />
+            <span>Gallery</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.14em] cursor-pointer transition-colors ${
+              viewMode === "list"
+                ? "bg-brand font-bold text-white"
+                : "font-semibold text-neutral-300 hover:text-white"
+            }`}
+          >
+            <LayoutGrid size={11} />
+            <span>List</span>
+          </button>
+        </div>
+      </div>
+
       {/* ============================================================== */}
       {/* 2. LIST VIEW (ALL 29 TEMPLATES FILTERABLE GRID)                */}
       {/* ============================================================== */}
@@ -1196,8 +1226,8 @@ export function TemplatesCurvedGallery() {
         <div className="py-6 sm:py-8 lg:py-12 animate-in fade-in duration-300">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8 lg:mb-10">
-              <div>
-                <h1 className="text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white font-heading uppercase leading-[1.08]">
+              <div className="pr-40 sm:pr-0">
+                <h1 className="text-2xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white font-heading uppercase leading-[1.08]">
                   Poster Templates
                 </h1>
                 <p className="mt-2 text-xs sm:text-sm md:text-base text-neutral-400 max-w-3xl leading-relaxed">
@@ -1205,15 +1235,15 @@ export function TemplatesCurvedGallery() {
                 </p>
               </div>
 
-              {/* Persistent GALLERY | LIST Pill Toggle */}
-              <div className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/70 p-1 backdrop-blur-xl self-start sm:self-auto shrink-0">
+              {/* Desktop Persistent GALLERY | LIST Pill Toggle */}
+              <div className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/75 p-1 backdrop-blur-xl shadow-xl self-auto shrink-0">
                 <button
                   type="button"
                   onClick={returnToRoom}
                   className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-neutral-300 hover:text-white cursor-pointer transition-colors"
                 >
                   <Layers size={11} />
-                  <span>3D Gallery</span>
+                  <span>Gallery</span>
                 </button>
                 <button
                   type="button"
@@ -1221,7 +1251,7 @@ export function TemplatesCurvedGallery() {
                   className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-white cursor-pointer transition-colors"
                 >
                   <LayoutGrid size={11} />
-                  <span>List ({TEMPLATES.length})</span>
+                  <span>List</span>
                 </button>
               </div>
             </div>
